@@ -1,29 +1,20 @@
 #!/usr/bin/env python3
-"""Build PlusOneWings.rbxlx (a Roblox place file you can open in Roblox Studio) straight from src/,
-laid out the same way Rojo would (see default.project.json). No Rojo needed.
-
-usage: python3 tools/build-place.py src PlusOneWings.rbxlx
-"""
 import os
 import sys
 from xml.sax.saxutils import escape
 
 ref = [0]
 
-
 def referent():
     ref[0] += 1
     return "RBX%08X" % ref[0]
 
-
 def cdata(text):
     return "<![CDATA[" + text.replace("]]>", "]]]]><![CDATA[>") + "]]>"
-
 
 def item(cls, name, props="", children=""):
     return ('<Item class="%s" referent="%s"><Properties><string name="Name">%s</string>%s</Properties>%s</Item>\n'
             % (cls, referent(), escape(name), props, children))
-
 
 def script_item(path):
     base = os.path.basename(path)
@@ -37,7 +28,6 @@ def script_item(path):
         cls, name = "ModuleScript", base[: -len(".lua")]
     return item(cls, name, '<ProtectedString name="Source">%s</ProtectedString>' % cdata(src))
 
-
 def folder_children(path):
     out = []
     for entry in sorted(os.listdir(path)):
@@ -47,7 +37,6 @@ def folder_children(path):
         elif entry.endswith(".lua"):
             out.append(script_item(full))
     return out
-
 
 def main(src, dst):
     parts = []
@@ -70,7 +59,6 @@ def main(src, dst):
     with open(dst, "w", encoding="utf-8", newline="\n") as f:
         f.write(xml)
     print("wrote %s (%d KB, %d items)" % (dst, len(xml) // 1024, ref[0]))
-
 
 if __name__ == "__main__":
     main(sys.argv[1], sys.argv[2])

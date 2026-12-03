@@ -1,5 +1,3 @@
--- +1 Wings: shared maths (formatting, multipliers, costs). The server is the authority; the client
--- uses the same functions only to display numbers.
 local Config = require(script.Parent.Config)
 
 local U = {}
@@ -64,7 +62,6 @@ local function petBonus(entry)
 	return p.kind, p.bonus * (entry.shiny and 1.5 or 1)
 end
 
--- equipped pets -> { power = x, coins = y, speed = z } as additive bonuses
 function U.petBonuses(data)
 	local b = { power = 0, coins = 0, speed = 0 }
 	local byUid = {}
@@ -83,7 +80,6 @@ function U.hasPass(data, key)
 	return data.passes and data.passes[key] == true
 end
 
--- Wing Power gained per +1, with every multiplier applied
 function U.powerMultiplier(data, now)
 	local wing = U.WingById[data.equippedWing or 1] or U.WingById[1]
 	local up = (data.upgrades and data.upgrades.power or 0) * U.UpgradeByKey.power.per
@@ -117,7 +113,6 @@ function U.canFly(data)
 	return w ~= nil and w.id >= Config.Flight.minWing
 end
 
--- the wing a player has earned by reaching its requirement (used to auto-unlock)
 function U.wingEarned(w, data)
 	if w.wp then return (data.wp or 0) >= w.wp or (data.bestWp or 0) >= w.wp end
 	if w.rebirths then return (data.rebirths or 0) >= w.rebirths end

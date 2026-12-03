@@ -1,5 +1,3 @@
--- Runs the +1 Wings server and client against the mock engine and plays through the game.
--- usage: lua5.1 tools/mock/run.lua src
 local SRC = assert(arg[1], "pass the src folder")
 local R = dofile(SRC .. "/../tools/mock/roblox.lua")
 local Inst = R.Instance
@@ -20,7 +18,6 @@ R.CLASS_IS.MeshPart = { "BasePart" }
 R.CLASS_IS.Seat = { "BasePart" }
 for _, c in ipairs({ "Weld", "WeldConstraint", "Motor6D" }) do R.CLASS_IS[c] = { "JointInstance" } end
 
--- defaults the engine would have, so reading them doesn't error
 local GUI_DEFAULTS = { Visible = true, BackgroundTransparency = 0, TextTransparency = 0, TextStrokeTransparency = 1, Rotation = 0,
 	CanvasPosition = nil, Text = "", ImageTransparency = 0, ZIndex = 1, LayoutOrder = 0, Active = false, AbsoluteSize = nil }
 local rawNew = Instance.new
@@ -48,7 +45,6 @@ Instance.new = function(className, parent)
 	return o
 end
 
--- module loading with a per-script `script` global -----------------------------------------------------------
 local cache = {}
 function _G.require(inst)
 	assert(type(inst) == "table" and rawget(inst, "_file"), "require expects a ModuleScript")
@@ -62,7 +58,6 @@ function _G.require(inst)
 	return cache[inst]
 end
 
--- data model ------------------------------------------------------------------------------------------------
 local services = {}
 R.services = services
 local game = rawNew("DataModel")
@@ -96,7 +91,6 @@ camera.ViewportSize = Vector2.new(1280, 760)
 camera.Parent = Workspace
 Workspace._props.CurrentCamera = camera
 
--- JSON (HttpService)
 local function encode(v)
 	local t = type(v)
 	if t == "nil" then return "null" end
@@ -138,7 +132,7 @@ local function decode(s)
 			while true do
 				local k = value()
 				ws()
-				i = i + 1 -- :
+				i = i + 1
 				out[k] = value()
 				ws()
 				local d = s:sub(i, i)
@@ -167,7 +161,6 @@ function Inst:JSONDecode(s) return decode(s) end
 function Inst:GenerateGUID() return "guid" .. math.random(1, 1e9) end
 _ = HttpService
 
--- tweens apply their goal at once; Debris removes later
 function Inst:Create(obj, _, goal) return { Play = function() for k, v in pairs(goal) do obj[k] = v end end, Cancel = function() end, Completed = R.signal() } end
 function Inst:AddItem(o, t) task.delay(t, function() o:Destroy() end) end
 local CAS = game:GetService("ContextActionService")
@@ -183,7 +176,6 @@ function Inst:GetPlayingAnimationTracks() return {} end
 function Inst:ChangeState(s) self._props.State = s end
 function Inst:Disconnect() end
 
--- marketplace
 local Marketplace = game:GetService("MarketplaceService")
 R.prompts = {}
 function Inst:UserOwnsGamePassAsync(_, id) return R.ownedPasses and R.ownedPasses[id] or false end
@@ -191,7 +183,6 @@ function Inst:PromptGamePassPurchase(_, id) table.insert(R.prompts, { "pass", id
 function Inst:PromptProductPurchase(_, id) table.insert(R.prompts, { "product", id }) end
 _ = Marketplace
 
--- data stores (a working in-memory version, which can be told to fail)
 local DataStoreService = game:GetService("DataStoreService")
 R.stores = {}
 local function store(name)
@@ -208,7 +199,6 @@ local function store(name)
 	end
 	function api:UpdateAsync(k, f)
 		if R.storeDown then error("DataStore down") end
-		-- data stores hand back a deep copy, like the real one
 		local old = st.data[k] and decode(encode(st.data[k])) or nil
 		local v = f(old)
 		if v ~= nil then st.data[k] = decode(encode(v)) end
@@ -227,7 +217,6 @@ function Inst:GetOrderedDataStore(n) return store("ordered:" .. n) end
 function Inst:GetDataStore(n) return store(n) end
 _ = DataStoreService
 
--- raycasts: against the anchored, collidable parts of the map, as axis-aligned boxes
 local boxes, boxCount
 local function buildBoxes()
 	boxes = {}
@@ -273,7 +262,6 @@ function Inst:Raycast(origin, dir, params)
 end
 R.rebuildBoxes = buildBoxes
 
--- players and characters ----------------------------------------------------------------------------------------
 local Players = game:GetService("Players")
 Players._props.PlayerAdded = R.signal()
 Players._props.PlayerRemoving = R.signal()
@@ -348,7 +336,6 @@ local player = addPlayer("Maxwell", 4242)
 R.player = player
 Players._props.LocalPlayer = player
 
--- remotes: the local player's client is simulated; other players have no client, so their effects are counted
 R.otherFx = 0
 function Inst:FireServer(...) self.OnServerEvent:Fire(player, ...) end
 function Inst:InvokeServer(...) return self._props.OnServerInvoke(player, ...) end
@@ -359,7 +346,6 @@ function Inst:FireAllClients(...) self.OnClientEvent:Fire(...) end
 R.lastFx = {}
 R.fxCount = {}
 
--- physics: LinearVelocity moves the root; walking follows MoveDirection and snaps to the ground; falling drops
 local function simulate(dt)
 	for _, p in ipairs(playerList) do
 		local c = p._props.Character
@@ -402,7 +388,6 @@ local function run(seconds, dt)
 	for _ = 1, n do R.step(dt) end
 end
 
--- build the instance tree from src/ ------------------------------------------------------------------------------
 local function lsdir(path)
 	local out = {}
 	local f = io.popen('ls -1 "' .. path .. '"')
@@ -452,7 +437,6 @@ local function runScript(s)
 	task.spawn(chunk)
 end
 
--- go -----------------------------------------------------------------------------------------------------------------
 print("== server boot (the player is already in the game, as in Studio Play)")
 spawnCharacter(player)
 local t0 = os.time()
@@ -473,7 +457,6 @@ check(Map.partCount and Map.partCount < 9000, "map part count reasonable (" .. t
 print("   instances so far: " .. created)
 buildBoxes()
 
--- server heartbeat for the game step
 local stepConnected = false
 for _, h in ipairs(RunService.Heartbeat.handlers) do if h then stepConnected = true end end
 check(stepConnected, "server listens to Heartbeat")
@@ -521,13 +504,11 @@ check(d.stats.taps >= 55, "taps counted (" .. d.stats.taps .. ")")
 check(d.coins >= 10, "training earns coins (" .. d.coins .. ")")
 check((R.fxCount.gain or 0) > 50, "gain effects reach the client")
 check(d.tutorial >= 1, "tutorial advanced")
--- spam: 50 trains in one frame are rate limited
 local before = d.wp
 local rej = Net.rejected
 for _ = 1, 50 do act("Train") end
 check(d.wp - before < 20, "train spam limited (+" .. (d.wp - before) .. ")")
 check(Net.rejected > rej, "spam rejected")
--- bad arguments never crash
 act("EquipWing", "lol") act("BuyUpgrade", {}) act("Hatch", 0 / 0, -1) act("Teleport", 99) act("ClaimQuest", 1e9) act("Setting", "music", "yes") act(12) act("Nope")
 check(true, "bad arguments ignored")
 
@@ -549,14 +530,13 @@ run(0.3)
 check(player:GetAttribute("Flying") == true, "server knows we're flying")
 local root = player.Character.HumanoidRootPart
 local startPos = root.Position
-camera.CFrame = CFrame.lookAt(root.Position + Vector3.new(0, 0, 15), root.Position) -- level camera: fly straight ahead
+camera.CFrame = CFrame.lookAt(root.Position + Vector3.new(0, 0, 15), root.Position)
 player.Character.Humanoid.MoveDirection = Vector3.new(0, 0, -1)
 run(3)
 local flown = (root.Position - startPos).Magnitude
 check(flown > 60, string.format("flew forward %.0f studs", flown))
 check(d.stats.flyDistance > 40, "fly distance counted for quests")
 player.Character.Humanoid.MoveDirection = Vector3.zero
--- cheater: teleport the root 400 studs in one frame, three times
 local strikesPos = root.Position
 for _ = 1, 3 do
 	root.CFrame = root.CFrame + Vector3.new(60, 0, 0)
@@ -564,7 +544,6 @@ for _ = 1, 3 do
 end
 check((root.Position - strikesPos).Magnitude < 100, "speed hack pulled back by the server")
 if player:GetAttribute("Flying") ~= true then R.actions.WingsFly("WingsFly", Enum.UserInputState.Begin) run(0.3) end
--- land: fly down onto the island
 local hasMover = root:FindFirstChildOfClass("LinearVelocity") ~= nil
 check(hasMover, "flight mover on the character")
 root.CFrame = CFrame.new(0, 135, 40)
@@ -623,7 +602,6 @@ check((root.Position - w2.origin).Magnitude < 300, "character is in Green Valley
 act("Teleport", 5)
 run(0.3)
 check(d.world == 2, "can't teleport to a locked world")
--- leave the bubble: pulled back
 root.CFrame = CFrame.new(w2.origin + Vector3.new(2000, 0, 0))
 run(3)
 check((root.Position - w2.origin).Magnitude < 500, "pulled back into the world")
@@ -698,9 +676,7 @@ check(player:GetAttribute("Racing") == 1 and bot:GetAttribute("Racing") == 1, "b
 run(Config.Race.lobbyTime + Config.Race.countdown + 0.5)
 check(R.lastFx.race and R.lastFx.race.state == "racing", "race started")
 check(player:GetAttribute("Flying") == true, "auto-flying at GO")
--- fly through each ring (move the root ring to ring, like a perfect pilot)
 local rings = Map.rings[1]
--- fly ring to ring at a legal speed (the server would pull a teleporting player back)
 local legal = Util.flightSpeed(d) * 0.95
 for i = 1, #rings do
 	while (root.Position - rings[i]).Magnitude > 3 do
@@ -722,7 +698,7 @@ d.wp = 5
 act("Rebirth")
 run(0.3)
 check(d.rebirths == 0, "rebirth needs enough Wing Power")
-run(2.5) -- rebirth is rate limited to one every two seconds
+run(2.5)
 d.wp = Util.rebirthCost(0) + 1
 local coinsBefore = d.coins
 act("Rebirth")
@@ -738,12 +714,10 @@ run(0.3)
 check(d.settings.music == false, "music setting saved")
 local UIc = nil
 _ = UIc
--- open every panel through the side menu
 local opened = 0
 for _, key in ipairs({ "wings", "pets", "shop", "upgrades", "rebirth", "worlds", "quests", "daily", "leaders", "settings" }) do
 	local panel = gui:FindFirstChild(key)
 	local okOpen, errOpen = pcall(function()
-		-- find its menu button by caption
 		for _, x in ipairs(gui.Hud:GetDescendants()) do
 			if x.ClassName == "ImageButton" and x.Parent and x.Parent:FindFirstChildOfClass("TextLabel") then
 				local cap = x.Parent:FindFirstChildOfClass("TextLabel")
@@ -758,7 +732,6 @@ for _, key in ipairs({ "wings", "pets", "shop", "upgrades", "rebirth", "worlds",
 	if okOpen and panel and panel.Visible then opened = opened + 1 else print("    panel " .. key .. ": " .. tostring(errOpen)) end
 end
 check(opened == 10, "all 10 menu panels open (" .. opened .. ")")
--- a real mouse click: press (InputBegan) then release (Activated) must toggle exactly once
 local wingsFace
 for _, x in ipairs(gui.Hud:GetDescendants()) do
 	local cap = x.ClassName == "ImageButton" and x.Parent:FindFirstChildOfClass("TextLabel")
@@ -779,7 +752,6 @@ run(0.3)
 check(gui.wings.Visible, "gamepad Activated alone still works")
 gamepadOnly.Activated:Fire()
 run(0.3)
--- egg panel from walking up
 local egg1
 for _, e in ipairs(Map.eggs) do if e.world == 1 then egg1 = e break end end
 root.CFrame = CFrame.new(egg1.pos + Vector3.new(0, 0, 5))
@@ -791,12 +763,10 @@ Data.save(player, false)
 local saved = R.stores.WingsData_v1.data["u_4242"]
 check(saved ~= nil and saved.rebirths == 1, "progress saved")
 check(saved._lock and saved._lock.job ~= nil, "session lock written")
--- a second server can't take the profile while it's locked
 local fresh = Data.validate(saved)
 check(fresh.rebirths == 1 and fresh.wings[2], "saved data validates")
 local bad = Data.validate({ wp = "lots", coins = -5, wings = { [999] = true, x = 1 }, rebirths = 1e99, pets = { { id = 999 } } })
 check(bad.coins == 0 and bad.wp == 0 and not bad.wings[999] and #bad.pets == 0, "bad saved data cleaned")
--- a failed load never overwrites good data
 R.storeDown = true
 local p3 = addPlayer("Unlucky", 31337)
 R.stores.WingsData_v1.data["u_31337"] = { wp = 999, coins = 5 }

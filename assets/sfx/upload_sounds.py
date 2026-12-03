@@ -1,15 +1,4 @@
 #!/usr/bin/env python3
-"""Upload the +1 Wings sound effects to your Roblox account with Open Cloud, and write their asset ids.
-
-1. Create an API key at https://create.roblox.com/dashboard/credentials (Access Permissions: "Assets",
-   operations Read and Write), and note your Roblox user id.
-2. Run:   ROBLOX_API_KEY=... python3 upload_sounds.py --user-id 12106122672
-3. The ids land in sound_ids.json and SoundIds.lua (drop that ModuleScript into the game).
-
-Roblox allows 100 audio uploads a month for ID-verified accounts and 10 in total otherwise, so the sounds
-go up in priority order (most important first) and anything already uploaded is skipped on the next run.
-Only the Python standard library is used.
-"""
 import argparse
 import json
 import mimetypes
@@ -22,17 +11,14 @@ import uuid
 HERE = os.path.dirname(os.path.abspath(__file__))
 API = "https://apis.roblox.com/assets/v1"
 
-# Most important first: if only 10 uploads are allowed, these ten carry the game.
 PRIORITY = ["power_gain", "ui_click", "wing_flap", "wind_loop", "wing_evolve", "coin", "ring", "egg_hatch", "rebirth",
             "victory", "purchase", "deny", "feather", "notify", "daily_claim", "countdown", "race_go", "whoosh",
             "train_hit", "land", "level_up", "unlock", "ui_hover"]
-
 
 def request(method, url, key, body=None, headers=None):
     req = urllib.request.Request(url, data=body, method=method, headers={"x-api-key": key, **(headers or {})})
     with urllib.request.urlopen(req, timeout=60) as r:
         return json.loads(r.read().decode())
-
 
 def multipart(fields, files):
     boundary = uuid.uuid4().hex
@@ -44,7 +30,6 @@ def multipart(fields, files):
                 f"Content-Type: {ctype}\r\n\r\n").encode() + data + b"\r\n"
     out += f"--{boundary}--\r\n".encode()
     return out, f"multipart/form-data; boundary={boundary}"
-
 
 def upload(path, name, description, user_id, key):
     meta = {"assetType": "Audio", "displayName": f"+1 Wings - {name}", "description": description,
@@ -66,7 +51,6 @@ def upload(path, name, description, user_id, key):
         raise RuntimeError(f"{name}: {json.dumps(op)[:300]}")
     return str(resp["assetId"]), resp.get("moderationResult", {}).get("moderationState", "")
 
-
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--user-id", required=True)
@@ -86,7 +70,7 @@ def main():
         path = os.path.join(HERE, f"{name}.{args.format}")
         try:
             asset_id, moderation = upload(path, name, sounds[name]["description"], args.user_id, key)
-        except Exception as e:  # keep what worked so far
+        except Exception as e:
             print(f"  {name}: FAILED - {e}")
             break
         ids[name] = asset_id
@@ -98,7 +82,6 @@ def main():
     lines.append("}")
     open(os.path.join(HERE, "..", "..", "src", "ReplicatedStorage", "Wings", "SoundIds.lua") if os.path.isdir(os.path.join(HERE, "..", "..", "src")) else os.path.join(HERE, "SoundIds.lua"), "w").write("\n".join(lines) + "\n")
     print(f"{done} uploaded now, {len(ids)} in total. Wrote sound_ids.json and SoundIds.lua")
-
 
 if __name__ == "__main__":
     main()

@@ -1,6 +1,3 @@
--- +1 Wings: builds a pair of wings from parts. Each half hangs off a Motor6D so the client can flap it
--- (Motor6D.Transform, never replicated, so every player animates every wing locally and smoothly).
--- Layout: Root (welded to the back) -> LeftMotor/RightMotor -> LeftHinge/RightHinge -> feathers.
 local Config = require(script.Parent.Config)
 local Util = require(script.Parent.Util)
 
@@ -36,7 +33,6 @@ end
 
 local function col(h) return Color3.fromHex(h) end
 
--- one half; s = -1 for the left wing, +1 for the right. Everything is placed relative to `hinge`.
 local function half(model, hinge, wing, s, stage)
 	local size = wing.size
 	local main, tip, glow = col(wing.colors[1]), col(wing.colors[2]), col(wing.colors[3])
@@ -50,7 +46,6 @@ local function half(model, hinge, wing, s, stage)
 		return p
 	end
 	if style == "bat" then
-		-- finger bones fanning out with membrane panels between them, glowing edges
 		local fingers = 4
 		local prev
 		for i = 1, fingers do
@@ -59,7 +54,6 @@ local function half(model, hinge, wing, s, stage)
 			local dir = CFrame.Angles(0, 0, s * (math.pi / 2 - a))
 			local bone = place("Bone", Vector3.new(0.18 * size, len, 0.18 * size), CFrame.new(s * 0.3 * size, 0, 0) * dir * CFrame.new(0, len / 2, 0), tip, Enum.Material.SmoothPlastic)
 			if prev then
-				-- membrane: a thin panel spanning the gap between two bones
 				local mid = (bone.CFrame.Position + prev.CFrame.Position) / 2
 				local span = (bone.CFrame.Position - prev.CFrame.Position).Magnitude
 				local m = part(model, "Membrane", Vector3.new(span + 0.2, len * 0.9, 0.06), CFrame.lookAt(mid, mid + at.LookVector) , main, Enum.Material.Fabric)
@@ -76,7 +70,7 @@ local function half(model, hinge, wing, s, stage)
 	end
 	for i = 1, count do
 		local t = (i - 1) / math.max(count - 1, 1)
-		local ang = math.rad(70 - t * 115) -- from up-and-out down to down-and-out
+		local ang = math.rad(70 - t * 115)
 		local len = (1.4 + 1.6 * math.sin(math.pi * (0.25 + 0.6 * t))) * size
 		local width = (style == "swift" and 0.32 or 0.46) * size
 		local sweep = style == "swift" and math.rad(24) or 0
@@ -94,12 +88,10 @@ local function half(model, hinge, wing, s, stage)
 		else
 			local mat = (style == "flame") and Enum.Material.Neon or Enum.Material.SmoothPlastic
 			place("Feather", Vector3.new(width, len, 0.12 * size), base * rot * CFrame.new(0, len / 2, 0), color, mat)
-			-- a lighter tip on every feather gives the layered look
 			local tipLen = len * 0.32
 			place("Tip", Vector3.new(width * 0.9, tipLen, 0.13 * size), base * rot * CFrame.new(0, len - tipLen / 2, -0.01), tip:Lerp(glow, 0.4), mat)
 		end
 	end
-	-- a covert row of short feathers near the shoulder
 	for i = 1, 3 do
 		local t = (i - 1) / 2
 		local len = (0.9 + t * 0.3) * size
@@ -108,7 +100,6 @@ local function half(model, hinge, wing, s, stage)
 	end
 end
 
--- Build a wing model in its rest pose at `origin` (a CFrame looking where the character looks).
 function B.build(wingId, origin)
 	local wing = Util.WingById[wingId] or Util.WingById[1]
 	origin = origin or CFrame.new()
@@ -134,7 +125,6 @@ function B.build(wingId, origin)
 		motor.Parent = root
 		half(model, hinge, wing, s, stage)
 	end
-	-- glow for the rarer wings, sparkles for the legendary ones (kept light for performance)
 	local rarity = Config.RarityIndex[wing.rarity]
 	if rarity >= 4 then
 		local light = Instance.new("PointLight")
@@ -170,7 +160,6 @@ function B.build(wingId, origin)
 		fire.Parent = root
 	end
 	if wing.style == "angel" then
-		-- a halo above the head: a ring of short glowing segments
 		local center = origin * CFrame.new(0, 2.75, 0.45)
 		for i = 0, 11 do
 			local a0 = i / 12 * math.pi * 2

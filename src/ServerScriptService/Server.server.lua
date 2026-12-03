@@ -1,4 +1,3 @@
--- +1 Wings: server entry point. Builds the map, then starts every service.
 local Workspace = game:GetService("Workspace")
 
 local Services = script.Parent:WaitForChild("Services")

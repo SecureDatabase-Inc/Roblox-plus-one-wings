@@ -1,6 +1,3 @@
--- +1 Wings: everything you see and hear that isn't the UI. Wing flapping for every player, the flying pose,
--- pets that follow their owners, spinning feathers, world lighting and music, sounds and particle bursts.
--- All of it runs locally on each client, so none of it costs the server or the network anything.
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
@@ -20,7 +17,6 @@ local SoundIds = require(W.SoundIds)
 local V = { settings = { music = true, sfx = true, lowFx = false }, trainPulse = 0 }
 local local_ = Players.LocalPlayer
 
--- sounds --------------------------------------------------------------------------------------------------
 local sounds = {}
 local soundFolder = Instance.new("Folder")
 soundFolder.Name = "WingsSounds"
@@ -40,7 +36,6 @@ function V.play(name, pitch)
 	local s = sounds[name]
 	if not s or not V.settings.sfx then return end
 	if name == "power_gain" or name == "coin" or name == "feather" then
-		-- quick repeating sounds: play a short-lived copy so they can overlap
 		local c = s:Clone()
 		c.PlaybackSpeed = pitch or 1
 		c.Parent = soundFolder
@@ -73,7 +68,6 @@ function V.applySettings(s)
 	if sounds.wind_loop and not s.sfx then sounds.wind_loop:Stop() end
 end
 
--- world lighting ----------------------------------------------------------------------------------------------
 local atmosphere = Lighting:FindFirstChildOfClass("Atmosphere") or Instance.new("Atmosphere")
 atmosphere.Parent = Lighting
 local bloom = Lighting:FindFirstChildOfClass("BloomEffect") or Instance.new("BloomEffect")
@@ -97,7 +91,6 @@ function V.world(id)
 	V.currentWorld = id
 end
 
--- particle bursts ------------------------------------------------------------------------------------------------
 local fxFolder = Instance.new("Folder")
 fxFolder.Name = "WingsFx"
 fxFolder.Parent = Workspace
@@ -146,7 +139,6 @@ function V.unlockFx(wing)
 	if not r then return end
 	local c = Color3.fromHex(wing.colors[3])
 	burst(r.Position, c, 60, 30, 1)
-	-- a column of light that rises and fades
 	local col = Instance.new("Part")
 	col.Anchored = true
 	col.CanCollide = false
@@ -176,7 +168,6 @@ end
 
 function V.celebrate() V.celebrateUntil = os.clock() + 1.6 end
 
--- the next ring in a race: a spinning gold diamond and a beam from you to it
 function V.ringMarker()
 	local m = Instance.new("Part")
 	m.Name = "NextRing"
@@ -223,7 +214,6 @@ function V.ringMarker()
 	}
 end
 
--- feathers: spin the nearby ones, hide the ones you've collected until they respawn ------------------------------
 local hidden = {}
 function V.featherCollected(id, respawn)
 	hidden[id] = os.clock() + respawn
@@ -249,8 +239,7 @@ function V.indexMap()
 	end
 end
 
--- pets -------------------------------------------------------------------------------------------------------------
-local petModels = {} -- player -> { json, models = { model } }
+local petModels = {}
 local function refreshPets(player)
 	local json = player:GetAttribute("Pets") or "[]"
 	local entry = petModels[player]
@@ -274,11 +263,9 @@ Players.PlayerRemoving:Connect(function(p)
 	petModels[p] = nil
 end)
 
--- the per-frame animation --------------------------------------------------------------------------------------------
-local wingState = {} -- model -> { phase }
+local wingState = {}
 local rainbowT = 0
 local POSE = {
-	-- arms swept back, legs trailing: the flying pose (R15 joint names)
 	RightShoulder = CFrame.Angles(0.4, 0, 0.5), LeftShoulder = CFrame.Angles(0.4, 0, -0.5),
 	RightHip = CFrame.Angles(-0.35, 0, 0.08), LeftHip = CFrame.Angles(-0.35, 0, -0.08),
 	Waist = CFrame.Angles(-0.15, 0, 0),
@@ -308,7 +295,7 @@ local function animateCharacter(player, dt, t)
 			rate = 1.4 + math.min(speed / 16, 2)
 			amp = 0.08 + math.min(speed / 200, 0.12)
 			spread = -0.15
-			fold = 0.55 -- folded back along the body when walking
+			fold = 0.55
 		end
 		if isLocal and V.trainPulse > 0 then
 			amp = amp + 0.6 * V.trainPulse
@@ -328,7 +315,6 @@ local function animateCharacter(player, dt, t)
 			end
 		end
 	end
-	-- the flying pose, and arms-up when you get new wings
 	if flying then
 		for _, m in ipairs(char:GetDescendants()) do
 			if m:IsA("Motor6D") and POSE[m.Name] then m.Transform = POSE[m.Name] * CFrame.Angles(math.sin(t * 2) * 0.05, 0, 0) end
@@ -342,7 +328,6 @@ local function animateCharacter(player, dt, t)
 			end
 		end
 	end
-	-- pets: an arc behind the owner, bobbing, turning to face where the owner goes
 	refreshPets(player)
 	local entry = petModels[player]
 	if entry then
@@ -367,7 +352,6 @@ function V.start()
 		rainbowT = rainbowT + dt
 		V.trainPulse = math.max(0, V.trainPulse - dt * 3)
 		for _, p in ipairs(Players:GetPlayers()) do animateCharacter(p, dt, t) end
-		-- feathers near the camera spin and bob; collected ones come back after respawning
 		local cam = Workspace.CurrentCamera
 		local camPos = cam and cam.CFrame.Position or Vector3.zero
 		for _, f in ipairs(feathers) do
@@ -380,7 +364,6 @@ function V.start()
 				f.part.CFrame = CFrame.new(f.base.Position + Vector3.new(0, math.sin(t * 2 + f.id) * 0.6, 0)) * CFrame.Angles(0, t * 1.8 + f.id, 0.4)
 			end
 		end
-		-- camera shake for big moments
 		if V.shake and V.shake > 0 and cam then
 			V.shake = math.max(0, V.shake - dt * 2)
 			cam.CFrame = cam.CFrame * CFrame.Angles((math.random() - 0.5) * 0.01 * V.shake, (math.random() - 0.5) * 0.01 * V.shake, 0)

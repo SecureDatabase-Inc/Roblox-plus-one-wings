@@ -1,4 +1,3 @@
--- +1 Wings: chunky little pets built from parts (made on each client, so they cost the server nothing).
 local Util = require(script.Parent.Util)
 
 local B = {}
@@ -21,7 +20,6 @@ local function part(parent, size, cf, color, material, shape)
 	return p
 end
 
--- Builds the pet at the origin facing -Z; returns a Model whose PrimaryPart is the body.
 function B.build(petId, shiny)
 	local pet = Util.PetById[petId] or Util.PetById[1]
 	local m = Instance.new("Model")
@@ -35,7 +33,6 @@ function B.build(petId, shiny)
 	local body = part(m, Vector3.new(bodySize, bodySize, bodySize), CFrame.new(), c, Enum.Material.SmoothPlastic, (shape == "golem") and block or ball)
 	m.PrimaryPart = body
 	local face = CFrame.new(0, bodySize * 0.12, -bodySize * 0.42)
-	-- eyes and a shine, the same on every pet so they read as a family
 	for _, x in ipairs({ -0.28, 0.28 }) do
 		part(m, Vector3.new(0.32, 0.32, 0.32) * (bodySize / 1.6), face * CFrame.new(x * bodySize / 1.6, 0, 0), Color3.fromHex("10224A"), Enum.Material.SmoothPlastic, ball)
 		part(m, Vector3.new(0.1, 0.1, 0.1), face * CFrame.new(x * bodySize / 1.6 + 0.05, 0.07, -0.14), Color3.new(1, 1, 1), Enum.Material.Neon, ball)
@@ -72,7 +69,6 @@ function B.build(petId, shiny)
 		part(m, Vector3.new(1.2, 0.2, 0.7), CFrame.new(0, 0.2, 1.3) * CFrame.Angles(0.3, 0, 0), dark, nil, nil)
 		body.Material = Enum.Material.Glass
 	end
-	-- every pet has tiny wings (it is a wings game)
 	pair(Vector3.new(0.7, 0.1, 0.45), CFrame.new(bodySize * 0.55, bodySize * 0.25, 0.2) * CFrame.Angles(0, 0.3, -0.5), Color3.new(1, 1, 1), Enum.Material.SmoothPlastic, nil)
 	if shiny then
 		local e = Instance.new("ParticleEmitter")
