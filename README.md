@@ -228,7 +228,7 @@ docs/                               roadmap, images, code owners, pull request t
 
 ## 🤝 Contributing
 
-`main` is protected: every change is a branch and a pull request with **one teammate's approval** and a green **`ci`** check. Read **[CONTRIBUTING.md](CONTRIBUTING.md)** and pick an issue from the [current sprint](https://github.com/orgs/SecureDatabase-Inc/projects/2).
+`main` is protected: every change is a branch and a pull request reviewed and merged by the maintainer once the **`ci`** check is green. Read **[CONTRIBUTING.md](CONTRIBUTING.md)** and pick an issue from the [current sprint](https://github.com/orgs/SecureDatabase-Inc/projects/2).
 
 <table>
   <tr>

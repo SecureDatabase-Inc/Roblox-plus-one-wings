@@ -18,7 +18,7 @@ if ($existing) {
 }
 if ($LASTEXITCODE -eq 0) {
   Write-Host "    ok  '$name' is active on main" -ForegroundColor Green
-  Write-Host "        pull request + 1 approval + resolved threads + green 'ci' on an up-to-date branch; no force-push or deletion"
+  Write-Host "        pull request + resolved threads + green 'ci' on an up-to-date branch; no force-push or deletion; the maintainer can merge without a second approval"
 } else { Write-Host "    !!  $($out.Trim())" -ForegroundColor Red; $failures++ }
 
 Write-Host ""
