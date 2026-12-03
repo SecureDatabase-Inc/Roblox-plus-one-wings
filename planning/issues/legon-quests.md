@@ -4,9 +4,9 @@ Campus quests that send players to the landmarks, with an exclusive "Legon Wings
 
 ## Tasks
 
-- [ ] Add a stat for landmark visits (server side, in `Game.lua`), counting a visit when a player enters a landmark's radius
-- [ ] Add quests to `C.Quests` such as "Visit %s campus landmarks"
-- [ ] Add "Legon Wings" to `C.Wings` (id 17) unlocked by visiting every landmark, with a `WingBuilder` style in the university colours
+- [ ] Add a stat for landmark visits (server side, in <code>Game.lua</code>), counting a visit when a player enters a landmark's radius
+- [ ] Add quests to <code>C.Quests</code> such as "Visit %s campus landmarks"
+- [ ] Add "Legon Wings" to <code>C.Wings</code> (id 17) unlocked by visiting every landmark, with a <code>WingBuilder</code> style in the university colours
 - [ ] Add a toast when a landmark is visited for the first time
 
 ## Acceptance criteria

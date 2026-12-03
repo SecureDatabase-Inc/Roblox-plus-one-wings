@@ -1,6 +1,6 @@
 ## Summary
 
-Extend the mock-engine play-through (`tools/mock/run.lua`) to cover world 9 so CI protects it.
+Extend the mock-engine play-through (<code>tools/mock/run.lua</code>) to cover world 9 so CI protects it.
 
 ## Tasks
 
@@ -12,4 +12,4 @@ Extend the mock-engine play-through (`tools/mock/run.lua`) to cover world 9 so C
 
 ## Acceptance criteria
 
-- `lua5.1 tools/mock/run.lua src` passes locally and in GitHub Actions with the new checks
+- <code>lua5.1 tools/mock/run.lua src</code> passes locally and in GitHub Actions with the new checks

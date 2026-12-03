@@ -13,4 +13,4 @@ During remote (automated) testing in Studio, the first click on a side-menu butt
 
 ## Notes
 
-Already done in `ba1c51d`: no button is nested inside another button, and buttons act on release (`Kit.press`). If it reproduces by hand, log `UserInputService.InputBegan` with `PlayerGui:GetGuiObjectsAtPosition` to see what is under the click.
+Already done in <code>ba1c51d</code>: no button is nested inside another button, and buttons act on release (<code>Kit.press</code>). If it reproduces by hand, log <code>UserInputService.InputBegan</code> with <code>PlayerGui:GetGuiObjectsAtPosition</code> to see what is under the click.

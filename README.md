@@ -119,7 +119,7 @@ Coming next: **World 9, the University of Ghana campus** ([epic #16](https://git
 
 ## 🎮 Play it
 
-1. Download **[`PlusOneWings.rbxlx`](PlusOneWings.rbxlx)** (CI checks on every pull request that it matches `src/`).
+1. Download **[<code>PlusOneWings.rbxlx</code>](PlusOneWings.rbxlx)** (CI checks on every pull request that it matches <code>src/</code>).
 2. Open it in **Roblox Studio** and press **Play**.
 3. To keep progress: *File > Publish to Roblox*, then *Game Settings > Security > Enable Studio Access to API Services*.
 
@@ -134,7 +134,7 @@ Walk into shops, eggs and portals to use them.
 
 ## 🧠 How it works
 
-```mermaid
+~~~mermaid
 flowchart LR
     T["👆 Tap / +1 per second"] --> WP["⚡ Wing Power"]
     WP --> EV["🪽 Wings evolve"]
@@ -145,9 +145,9 @@ flowchart LR
     UP --> WP
     WP --> RB["🔁 Rebirth: permanent bonus"]
     RB --> WP
-```
+~~~
 
-```mermaid
+~~~mermaid
 flowchart TB
     subgraph Client["Client (each player)"]
       UI["UI: HUD, 10 panels, popups"]
@@ -168,7 +168,7 @@ flowchart TB
     GAME --> DATA
     GAME -->|state and effects| UI
     RACE -->|race HUD| UI
-```
+~~~
 
 **🛡️ Safe by design**
 
@@ -196,19 +196,19 @@ flowchart TB
 
 ## 🛠️ Development
 
-```bash
-luacheck src                                         # lint
-lua5.1 tools/mock/run.lua src                        # play the whole game through a mock Roblox engine (82 checks)
-python3 tools/build-place.py src PlusOneWings.rbxlx  # rebuild the place file (CI checks it is up to date)
-```
+~~~bash
+luacheck src
+lua5.1 tools/mock/run.lua src
+python3 tools/build-place.py src PlusOneWings.rbxlx
+~~~
 
-Or sync live into Studio with [Rojo](https://rojo.space) using `default.project.json`.
+Or sync live into Studio with [Rojo](https://rojo.space) using <code>default.project.json</code>.
 
 <details>
 <summary><b>📁 Project structure</b></summary>
 <br/>
 
-```
+~~~
 src/
 ├── ReplicatedStorage/Wings/        Config (all balance numbers), Util, WingBuilder, PetBuilder, SoundIds
 ├── ServerScriptService/Services/   Net, Data, Map, Game, Race
@@ -222,13 +222,13 @@ tools/
 planning/                           labels, milestones, issues, ruleset and board as code
 assets/sfx/                         23 original sound effects and their generator
 docs/                               roadmap, images, code owners, pull request template
-```
+~~~
 
 </details>
 
 ## 🤝 Contributing
 
-`main` is protected: every change is a branch and a pull request reviewed and merged by the maintainer once the **`ci`** check is green. Read **[CONTRIBUTING.md](CONTRIBUTING.md)** and pick an issue from the [current sprint](https://github.com/orgs/SecureDatabase-Inc/projects/2).
+<code>main</code> is protected: every change is a branch and a pull request reviewed and merged by the maintainer once the **<code>ci</code>** check is green. Read **[CONTRIBUTING.md](CONTRIBUTING.md)** and pick an issue from the [current sprint](https://github.com/orgs/SecureDatabase-Inc/projects/2).
 
 <table>
   <tr>

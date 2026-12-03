@@ -1,13 +1,13 @@
 ## Summary
 
-Build the campus island and its landmarks in `Map.lua`, using the same procedural part-building approach as the other worlds.
+Build the campus island and its landmarks in <code>Map.lua</code>, using the same procedural part-building approach as the other worlds.
 
 ## Tasks
 
-- [ ] Add a `legon` theme branch to `buildWorld` in `src/ServerScriptService/Services/Map.lua`
-- [ ] Build each landmark from the spec as a small helper function (for example `balmeLibrary(origin)`), with a `BillboardGui` name label
-- [ ] Place the standard pieces: spawn, training pad (`Pad` attribute), egg stand (`Egg`), race gate (`RaceGate`), home portal (`Portal`) and feathers (`FeatherId`, `World`)
-- [ ] Mark walkable tops with the `Ground` attribute so landing and raycasts work
+- [ ] Add a <code>legon</code> theme branch to <code>buildWorld</code> in <code>src/ServerScriptService/Services/Map.lua</code>
+- [ ] Build each landmark from the spec as a small helper function (for example <code>balmeLibrary(origin)</code>), with a <code>BillboardGui</code> name label
+- [ ] Place the standard pieces: spawn, training pad (<code>Pad</code> attribute), egg stand (<code>Egg</code>), race gate (<code>RaceGate</code>), home portal (<code>Portal</code>) and feathers (<code>FeatherId</code>, <code>World</code>)
+- [ ] Mark walkable tops with the <code>Ground</code> attribute so landing and raycasts work
 - [ ] Reuse the campus layout data from the earlier Christmas at Legon Roblox work where it helps (ug-legon PR #6)
 
 ## Acceptance criteria

@@ -4,7 +4,7 @@ Manual playtest of the campus world before the milestone is closed.
 
 ## Checklist
 
-- [ ] Open `PlusOneWings.rbxlx` in Roblox Studio and press Play
+- [ ] Open <code>PlusOneWings.rbxlx</code> in Roblox Studio and press Play
 - [ ] Unlock and teleport to world 9; lighting and music change
 - [ ] Fly around every landmark; land on rooftops
 - [ ] Hatch the Legon egg; equip the pets
@@ -13,4 +13,4 @@ Manual playtest of the campus world before the milestone is closed.
 - [ ] Stop and play again: progress is kept (published place with API access)
 - [ ] Repeat the flying and menus in a phone-sized window
 
-Record any problem as a `type: bug` issue linked here.
+Record any problem as a <code>type: bug</code> issue linked here.

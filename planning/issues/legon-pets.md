@@ -4,8 +4,8 @@ Give the campus world its own egg and three pets so it has a reason to grind the
 
 ## Tasks
 
-- [ ] Add three pets to `C.Pets` (ids 25 to 27) with campus-themed names and shapes supported by `PetBuilder` (or add a new shape)
-- [ ] Add an egg to `C.Eggs` with `world = 9`, a coin cost in line with world 8's Cosmic Egg, and drop chances that add up to 100
+- [ ] Add three pets to <code>C.Pets</code> (ids 25 to 27) with campus-themed names and shapes supported by <code>PetBuilder</code> (or add a new shape)
+- [ ] Add an egg to <code>C.Eggs</code> with <code>world = 9</code>, a coin cost in line with world 8's Cosmic Egg, and drop chances that add up to 100
 - [ ] Place the egg stand in the map (see the map issue)
 - [ ] Make sure the campus feathers give rewards scaled to world 9
 
