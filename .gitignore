@@ -4,3 +4,4 @@ __pycache__/
 assets/sfx/out/
 *.rbxlx.lock
 tools/github/bootstrap.log
+tools/github/assign.log

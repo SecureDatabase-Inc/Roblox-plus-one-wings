@@ -7,14 +7,14 @@
 
 .EXAMPLE
   powershell -ExecutionPolicy Bypass -File tools\github\bootstrap.ps1
-  powershell -ExecutionPolicy Bypass -File tools\github\bootstrap.ps1 -Org SecureDatabase-Inc -Repo plus-one-wings -Visibility public
+  powershell -ExecutionPolicy Bypass -File tools\github\bootstrap.ps1 -Org SecureDatabase-Inc -Repo Roblox-plus-one-wings -Visibility public
 
   Runs as whoever is signed in to git and the GitHub CLI (gh), so commits, the repository,
   labels, milestones and issues are all attributed to that account. Needs git and gh 2.x.
 #>
 param(
   [string]$Org = "SecureDatabase-Inc",
-  [string]$Repo = "plus-one-wings",
+  [string]$Repo = "Roblox-plus-one-wings",
   [ValidateSet("public", "private")][string]$Visibility = "public",
   [string]$CommitMessage = "chore(github): add issue and PR templates, contributing guide, roadmap and planning-as-code"
 )
