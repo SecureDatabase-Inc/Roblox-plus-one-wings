@@ -1,0 +1,185 @@
+{
+  "title": "+1 Wings Roadmap",
+  "shortDescription": "Delivery board for +1 WINGS: sprints, priorities and status for every issue and pull request.",
+  "readme": "## How we use this board\n\n**Status flow:** Backlog -> Ready -> In progress -> In review -> Done.\n\n- **Backlog**: planned, not ready to start (blocked or not yet specified).\n- **Ready**: specified and unblocked; pick from here, top first.\n- **In progress**: assigned and being worked on, on its own branch.\n- **In review**: pull request open; needs one teammate approval and a green `ci` check.\n- **Done**: merged into `main` (closed issues move here).\n\n**Sprints** are one week (the last one is six days), ending on the project deadline, **22 December 2026**. **Priority** P0 blocks a release, P3 is nice to have. **Size**: S up to half a day, M one to two days, L three days or more (split it). **Estimate** is in days.\n\nWork rules are in CONTRIBUTING.md. The board is defined in planning/project.json and set up with tools/github/project-board.ps1.",
+  "status": [
+    {
+      "name": "Backlog",
+      "color": "GRAY",
+      "description": "Planned, not ready to start"
+    },
+    {
+      "name": "Ready",
+      "color": "BLUE",
+      "description": "Specified and unblocked: pick from here"
+    },
+    {
+      "name": "In progress",
+      "color": "YELLOW",
+      "description": "Assigned and being worked on"
+    },
+    {
+      "name": "In review",
+      "color": "PURPLE",
+      "description": "Pull request open, waiting for review and ci"
+    },
+    {
+      "name": "Done",
+      "color": "GREEN",
+      "description": "Merged into main"
+    }
+  ],
+  "fields": [
+    {
+      "name": "Priority",
+      "type": "SINGLE_SELECT",
+      "options": [
+        {
+          "name": "P0",
+          "color": "RED",
+          "description": "Critical: blocks the release"
+        },
+        {
+          "name": "P1",
+          "color": "ORANGE",
+          "description": "High: needed for the milestone"
+        },
+        {
+          "name": "P2",
+          "color": "YELLOW",
+          "description": "Normal"
+        },
+        {
+          "name": "P3",
+          "color": "GRAY",
+          "description": "Low: nice to have"
+        }
+      ]
+    },
+    {
+      "name": "Size",
+      "type": "SINGLE_SELECT",
+      "options": [
+        {
+          "name": "S",
+          "color": "GREEN",
+          "description": "Up to half a day"
+        },
+        {
+          "name": "M",
+          "color": "YELLOW",
+          "description": "One to two days"
+        },
+        {
+          "name": "L",
+          "color": "ORANGE",
+          "description": "Three days or more"
+        }
+      ]
+    },
+    {
+      "name": "Estimate",
+      "type": "NUMBER"
+    },
+    {
+      "name": "Start date",
+      "type": "DATE"
+    },
+    {
+      "name": "Target date",
+      "type": "DATE"
+    }
+  ],
+  "estimateDays": {
+    "S": 0.5,
+    "M": 2,
+    "L": 4
+  },
+  "iteration": {
+    "name": "Sprint",
+    "startDate": "2026-12-03",
+    "iterations": [
+      {
+        "title": "Sprint 1",
+        "startDate": "2026-12-03",
+        "duration": 7
+      },
+      {
+        "title": "Sprint 2",
+        "startDate": "2026-12-10",
+        "duration": 7
+      },
+      {
+        "title": "Sprint 3",
+        "startDate": "2026-12-17",
+        "duration": 6
+      }
+    ]
+  },
+  "items": {
+    "legon-spec": {
+      "status": "Ready",
+      "sprint": 1
+    },
+    "legon-config": {
+      "status": "Backlog",
+      "sprint": 1
+    },
+    "legon-map": {
+      "status": "Backlog",
+      "sprint": 1
+    },
+    "bug-menu-clicks": {
+      "status": "Ready",
+      "sprint": 1
+    },
+    "chore-actions-node": {
+      "status": "Ready",
+      "sprint": 1
+    },
+    "launch-sounds": {
+      "status": "Ready",
+      "sprint": 1
+    },
+    "legon-pets": {
+      "status": "Backlog",
+      "sprint": 2
+    },
+    "legon-race": {
+      "status": "Backlog",
+      "sprint": 2
+    },
+    "legon-quests": {
+      "status": "Backlog",
+      "sprint": 2
+    },
+    "legon-perf": {
+      "status": "Backlog",
+      "sprint": 2
+    },
+    "legon-tests": {
+      "status": "Backlog",
+      "sprint": 2
+    },
+    "launch-monetization": {
+      "status": "Backlog",
+      "sprint": 2
+    },
+    "legon-qa": {
+      "status": "Backlog",
+      "sprint": 3
+    },
+    "chore-mobile-hud": {
+      "status": "Backlog",
+      "sprint": 3
+    },
+    "launch-publish": {
+      "status": "Backlog",
+      "sprint": 3
+    },
+    "legon-epic": {
+      "status": "Backlog"
+    }
+  },
+  "deadline": "2026-12-22"
+}

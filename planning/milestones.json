@@ -7,14 +7,14 @@
   },
   {
     "title": "v0.2.0 - University of Ghana Campus World",
-    "description": "World 9 'Legon': the University of Ghana campus as a flyable sky island with its landmarks, egg and pets, a campus race and campus quests. Owned by the co-developer; see the epic issue.",
-    "due_on": "2027-01-31T23:59:59Z",
+    "description": "World 9 'Legon': the University of Ghana campus as a flyable sky island with its landmarks, egg and pets, a campus race and campus quests. Sprints 1-2; owned by NANAOBENG1234 (see the epic issue).",
+    "due_on": "2026-12-16T23:59:59Z",
     "state": "open"
   },
   {
     "title": "v0.3.0 - Launch readiness",
-    "description": "Everything needed to publish publicly: uploaded sounds, real game pass and product ids, saving and leaderboards verified on a published place, mobile layout pass, CI upkeep.",
-    "due_on": "2027-02-28T23:59:59Z",
+    "description": "Project deadline, 22 December 2026. Everything needed to publish: uploaded sounds, real game pass and product ids, saving and leaderboards verified on a published place, mobile layout pass, CI upkeep, final playtest.",
+    "due_on": "2026-12-22T23:59:59Z",
     "state": "open"
   }
 ]
