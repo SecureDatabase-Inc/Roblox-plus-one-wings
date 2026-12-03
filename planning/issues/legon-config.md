@@ -4,10 +4,10 @@ Register World 9 "Legon" in the game configuration so every system (unlocking, t
 
 ## Tasks
 
-- [ ] Add `{ id = 9, key = "legon", name = "University of Ghana", ... }` to `C.Worlds` in `src/ReplicatedStorage/Wings/Config.lua`, following the spacing of worlds 1 to 8 (origin `Vector3.new(24000, 440, 0)`)
-- [ ] Set `cost`, `pad`, `ground`, `rock`, `accent`, `sky`, `fog` and `music` from the approved spec
-- [ ] Add the music key and its library asset id to `C.Music` (no invented ids: only tracks found in the Roblox audio library)
-- [ ] Check `Data.validate` accepts world 9 in old and new saves
+- [ ] Add <code>{ id = 9, key = "legon", name = "University of Ghana", ... }</code> to <code>C.Worlds</code> in <code>src/ReplicatedStorage/Wings/Config.lua</code>, following the spacing of worlds 1 to 8 (origin <code>Vector3.new(24000, 440, 0)</code>)
+- [ ] Set <code>cost</code>, <code>pad</code>, <code>ground</code>, <code>rock</code>, <code>accent</code>, <code>sky</code>, <code>fog</code> and <code>music</code> from the approved spec
+- [ ] Add the music key and its library asset id to <code>C.Music</code> (no invented ids: only tracks found in the Roblox audio library)
+- [ ] Check <code>Data.validate</code> accepts world 9 in old and new saves
 - [ ] Check the Worlds panel shows the tenth card correctly
 
 ## Acceptance criteria

@@ -5,7 +5,7 @@ Add a race course through the campus: rings that lead players around the landmar
 ## Tasks
 
 - [ ] Place nine rings that pass the main landmarks (for example Main Gate, Balme Library, the Great Hall, JQB, the halls and the stadium) instead of the default circle
-- [ ] Keep ring spacing flyable at Feather Wings speed within `Config.Race.timeLimit`
+- [ ] Keep ring spacing flyable at Feather Wings speed within <code>Config.Race.timeLimit</code>
 - [ ] Check the race leaderboard and rewards for world 9
 
 ## Acceptance criteria
