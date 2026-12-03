@@ -1,6 +1,3 @@
-// Renders jsfxr synth definitions to raw 32-bit float files (44.1 kHz mono).
-// usage: node render-sfxr.js layers.json outdir
-// layers.json: [{ "name": "click_body", "preset": "blipSelect", "params": { "p_base_freq": 0.5, ... } }, ...]
 const fs = require("fs");
 const path = require("path");
 const { Params, SoundEffect } = require("jsfxr");
@@ -11,7 +8,7 @@ fs.mkdirSync(outDir, { recursive: true });
 
 for (const layer of layers) {
   const p = new Params();
-  if (layer.preset) p[layer.preset](); // start from a preset (its random choices are replaced below)
+  if (layer.preset) p[layer.preset]();
   Object.assign(p, layer.params || {});
   p.sample_rate = 44100;
   p.sample_size = 16;

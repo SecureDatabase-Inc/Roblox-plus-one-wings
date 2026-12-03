@@ -1,6 +1,3 @@
--- +1 Wings: builds the eight sky worlds from parts. Each world is a big floating island with satellite
--- islands at different heights, clouds, a landmark, a training pad, feathers, an egg, a race course and
--- a portal home. Sky Haven (the spawn) also has the leaderboards, wing gallery, shop and stations.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Workspace = game:GetService("Workspace")
 
@@ -75,7 +72,6 @@ local function label(parent, pos, text, color, size, maxDist)
 end
 Map.label = label
 
--- a floating island: grassy top, crumbling rock underside, a rim of darker grass
 local function island(parent, center, radius, w)
 	local top = vcyl(parent, center - Vector3.new(0, 4, 0), radius, 4, w.ground, w.key == "frozen" and M.Snow or (w.key == "galaxy" and M.Glass or M.Grass))
 	top:SetAttribute("Ground", true)
@@ -85,7 +81,6 @@ local function island(parent, center, radius, w)
 		local r = radius * (1 - i * 0.2)
 		vcyl(parent, center - Vector3.new(0, 4 + depth * i / 4, 0), r, depth / 4 + 0.5, w.rock, w.key == "volcano" and M.Basalt or M.Rock, false)
 	end
-	-- a few hanging rocks
 	for _ = 1, 5 do
 		local a = rnd(0, math.pi * 2)
 		local rr = rnd(0.2, 0.55) * radius
@@ -132,7 +127,6 @@ local function tree(parent, base, w, s)
 	end
 end
 
--- a ring of short neon segments, standing up and facing `look`
 local function ring(parent, center, look, radius, color, thickness)
 	local cf = CFrame.lookAt(center, center + look)
 	for i = 0, 17 do
@@ -146,7 +140,6 @@ local function landmark(parent, w, o)
 	local k = w.key
 	local at = o + Vector3.new(0, 0, -70)
 	if k == "spawn" then
-		-- the great feather tower
 		vcyl(parent, at, 8, 30, "F4FAFF", M.Marble)
 		vcyl(parent, at + Vector3.new(0, 30, 0), 10, 2, "3FB0FF", M.SmoothPlastic)
 		for i = 0, 7 do
@@ -156,7 +149,7 @@ local function landmark(parent, w, o)
 		part(parent, Vector3.new(4, 4, 4), at + Vector3.new(0, 50, 0), "F2B51D", M.Neon, "Ball", false)
 	elseif k == "valley" then
 		for i = 0, 2 do vcyl(parent, at + Vector3.new(i * 14 - 14, 0, 0), 5 - i, 14 + i * 6, "3E9E46", M.Grass) end
-		part(parent, Vector3.new(14, 40, 4), at + Vector3.new(30, 20, 10), "BFE3FF", M.Glass, nil, false).Transparency = 0.4 -- waterfall
+		part(parent, Vector3.new(14, 40, 4), at + Vector3.new(30, 20, 10), "BFE3FF", M.Glass, nil, false).Transparency = 0.4
 	elseif k == "golden" then
 		for _, x in ipairs({ -18, 18 }) do
 			vcyl(parent, at + Vector3.new(x, 0, 0), 6, 34, "F2C94C", M.Foil)
@@ -222,7 +215,6 @@ local function buildWorld(root, w)
 	local o = w.origin
 	local f = folder(w.key, root)
 	island(f, o, 110, w)
-	-- satellites at different heights, some reachable by jumping, the high ones by flying
 	local sats = {}
 	for i = 1, 6 do
 		local a = i / 6 * math.pi * 2 + rnd(-0.2, 0.2)
@@ -232,7 +224,6 @@ local function buildWorld(root, w)
 		table.insert(sats, c)
 		for _ = 1, 2 do tree(f, c + Vector3.new(rnd(-12, 12), 0, rnd(-12, 12)), w, rnd(0.7, 1.1)) end
 	end
-	-- stepping stones from the main island to the first two satellites
 	for k = 1, 2 do
 		for i = 1, 7 do
 			local t = i / 8
@@ -241,7 +232,6 @@ local function buildWorld(root, w)
 			st:SetAttribute("Ground", true)
 		end
 	end
-	-- trees and rocks on the main island, kept away from the middle and the stations
 	for _ = 1, 26 do
 		local a, r = rnd(0, math.pi * 2), rnd(45, 102)
 		tree(f, o + Vector3.new(math.cos(a) * r, 0, math.sin(a) * r), w, rnd(0.8, 1.3))
@@ -251,7 +241,6 @@ local function buildWorld(root, w)
 		cloud(f, o + Vector3.new(math.cos(a) * r, rnd(-70, 60), math.sin(a) * r), rnd(6, 14), w.key == "shadow" and "6B5BA8" or (w.key == "volcano" and "6B5A55" or (w.key == "galaxy" and "3B2E7A" or "FFFFFF")))
 	end
 	landmark(f, w, o)
-	-- training pad
 	local pad = vcyl(f, o + Vector3.new(30, 0, 25), 12, 1, w.accent, M.Neon)
 	pad.Transparency = 0.2
 	pad:SetAttribute("Pad", w.pad)
@@ -259,7 +248,6 @@ local function buildWorld(root, w)
 	ring(f, o + Vector3.new(30, 1.2, 25), Vector3.new(0, 1, 0), 12.5, "FFFFFF", 0.6)
 	label(f, o + Vector3.new(30, 10, 25), "Training Pad  x" .. w.pad, "FFFFFF", 14)
 	table.insert(Map.pads, { world = w.id, pos = o + Vector3.new(30, 0, 25), radius = 12.5, mult = w.pad })
-	-- the world's egg
 	for _, e in ipairs(Config.Eggs) do
 		if e.world == w.id then
 			local idx = #Map.eggs
@@ -273,7 +261,6 @@ local function buildWorld(root, w)
 			_ = idx
 		end
 	end
-	-- feathers: on the island, on the satellites, up high and tucked under the islands
 	local spots = {}
 	for _ = 1, 10 do
 		local a, r = rnd(0, math.pi * 2), rnd(20, 100)
@@ -281,15 +268,14 @@ local function buildWorld(root, w)
 	end
 	for _, c in ipairs(sats) do
 		table.insert(spots, c + Vector3.new(rnd(-8, 8), 0, rnd(-8, 8)))
-		table.insert(spots, c + Vector3.new(0, 30, 0)) -- a high one above each satellite
+		table.insert(spots, c + Vector3.new(0, 30, 0))
 	end
 	for i = 1, Config.Feathers.perWorld - #spots do
 		local a = i * 1.3
-		table.insert(spots, o + Vector3.new(math.cos(a) * 60, -60 - i * 6, math.sin(a) * 60)) -- hidden below
+		table.insert(spots, o + Vector3.new(math.cos(a) * 60, -60 - i * 6, math.sin(a) * 60))
 	end
 	local ff = folder("Feathers", f)
 	for i = 1, Config.Feathers.perWorld do featherSpot(ff, w, spots[i]) end
-	-- race: start gate and a ring course looping round the satellites
 	local start = o + Vector3.new(0, 0, 80)
 	part(f, Vector3.new(2, 18, 2), start + Vector3.new(-10, 9, 0), w.accent, M.Neon)
 	part(f, Vector3.new(2, 18, 2), start + Vector3.new(10, 9, 0), w.accent, M.Neon)
@@ -314,7 +300,6 @@ local function buildWorld(root, w)
 		label(rf, p + Vector3.new(0, Config.Race.ringRadius + 6, 0), tostring(i), "FFFFFF", 8, 400)
 	end
 	Map.rings[w.id] = rings
-	-- portal: home from every world, and the eight world portals at the spawn
 	if w.id ~= 1 then
 		local pp = o + Vector3.new(0, 0, 60)
 		ring(f, pp + Vector3.new(0, 9, 0), Vector3.new(0, 0, 1), 8, "3FB0FF", 1)
@@ -374,7 +359,6 @@ local function buildSpawnExtras(f, w)
 	station(f, "rebirth", o + Vector3.new(-60, 0, -10), "Rebirth Altar", "A855F7")
 	station(f, "daily", o + Vector3.new(-60, 0, 15), "Daily Rewards", "F2B51D")
 	station(f, "worlds", o + Vector3.new(0, 0, 100), "World Portals", "3FB0FF")
-	-- wing gallery: every wing on a pedestal, with its name and how to get it
 	local gal = folder("WingGallery", f)
 	for i, wing in ipairs(Config.Wings) do
 		local a = math.rad(200 + (i - 1) * (140 / (#Config.Wings - 1)))
@@ -388,7 +372,6 @@ local function buildSpawnExtras(f, w)
 		model.Parent = gal
 		label(gal, p + Vector3.new(0, 13 + wing.size * 2, 0), wing.name, Util.rarityColor(wing.rarity):ToHex(), 12, 120)
 	end
-	-- portals to every world
 	for i = 2, #Config.Worlds do
 		local wd = Config.Worlds[i]
 		local a = (i - 2) / (#Config.Worlds - 1) * math.pi - math.pi

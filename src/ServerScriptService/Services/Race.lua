@@ -1,6 +1,3 @@
--- +1 Wings: multiplayer flying races and the leaderboards.
--- Stand on a world's race gate to join; after a short lobby everyone in it gets a countdown, then flies
--- through the rings in order. The server tracks every ring, the positions and the finish times.
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local DataStoreService = game:GetService("DataStoreService")
@@ -13,10 +10,9 @@ local Data = require(script.Parent.Data)
 local Map = require(script.Parent.Map)
 local Game = require(script.Parent.Game)
 
-local Race = { sessions = {} } -- world -> { state, players = { [player] = { ring, finished, time } }, t0 }
+local Race = { sessions = {} }
 
 local function hud(session, extra)
-	-- positions: more rings first, then closer to the next ring
 	local list = {}
 	local rings = Map.rings[session.world]
 	for player, r in pairs(session.players) do
@@ -143,7 +139,6 @@ end
 Net.on("LeaveRace", 1, 2, Race.leave)
 Players.PlayerRemoving:Connect(Race.leave)
 
--- gates: standing on one joins its race; rings: checked every frame for racers
 RunService.Heartbeat:Connect(function()
 	for player, l in pairs(Game.live) do
 		local d = Data.get(player)
@@ -186,7 +181,6 @@ RunService.Heartbeat:Connect(function()
 	end
 end)
 
--- leaderboards ------------------------------------------------------------------------------------------------
 local stores = {}
 pcall(function()
 	stores.power = DataStoreService:GetOrderedDataStore("WingsTotalPower_v1")
@@ -227,7 +221,6 @@ local function readBoard(key, ascending, fmt)
 end
 
 local function refreshBoards()
-	-- write everyone's current values, then read the top 10s
 	for player in pairs(Game.live) do
 		local d = Data.get(player)
 		if d and player.UserId > 0 then
@@ -242,7 +235,6 @@ local function refreshBoards()
 		rebirths = readBoard("rebirths", false, function(v) return tostring(v) end),
 		race = readBoard("race", true, function(v) return string.format("%.2f s", v / 100) end),
 	}
-	-- the boards in Sky Haven
 	local map = workspace:FindFirstChild("Map")
 	if map then
 		for _, b in ipairs(map:GetDescendants()) do

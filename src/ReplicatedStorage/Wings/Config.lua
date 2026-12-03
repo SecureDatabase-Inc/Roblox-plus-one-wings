@@ -1,5 +1,3 @@
--- +1 Wings: every tuning number, item and asset in one place. Shared by server and client.
--- Written in Lua 5.1-compatible Luau so it can be checked outside Roblox.
 local C = {}
 
 local function hex(h) return Color3.fromHex(h) end
@@ -10,7 +8,6 @@ C.Palette = {
 	Muted = hex("5E7299"),
 }
 
--- Rarity colours (also used for card borders and unlock banners)
 C.Rarities = {
 	{ name = "Common", color = hex("B8C4D6") }, { name = "Uncommon", color = hex("5BD46B") },
 	{ name = "Rare", color = hex("3FA2FF") }, { name = "Epic", color = hex("A855F7") },
@@ -20,31 +17,26 @@ C.Rarities = {
 C.RarityIndex = {}
 for i, r in ipairs(C.Rarities) do C.RarityIndex[r.name] = i end
 
--- Images published to the game owner's Roblox account with ForgeGUI (approved by moderation).
 C.Images = {
 	wings = "rbxassetid://88674740615730", pets = "rbxassetid://115211929513826", shop = "rbxassetid://99284622478163",
 	upgrades = "rbxassetid://83212497108734", quests = "rbxassetid://91290980101055",
 }
 
--- Background music: licensed APM tracks from Roblox's audio library (found with ForgeGUI's Toolbox search).
 C.Music = {
-	spawn = "rbxassetid://9047876673", -- Happy Adventure
-	valley = "rbxassetid://1842414898", -- Happy-Go-Lively
-	golden = "rbxassetid://1843404009", -- Happy Song
-	frozen = "rbxassetid://9046740461", -- Winter Holidays
-	volcano = "rbxassetid://1845149698", -- Seek & Destroy
-	shadow = "rbxassetid://1840776993", -- Science Mysteries
-	celestial = "rbxassetid://9045934037", -- The Night Sky - Underscore
-	galaxy = "rbxassetid://9046476113", -- Cyber Space
-	race = "rbxassetid://1847683499", -- Running Faster A
+	spawn = "rbxassetid://9047876673",
+	valley = "rbxassetid://1842414898",
+	golden = "rbxassetid://1843404009",
+	frozen = "rbxassetid://9046740461",
+	volcano = "rbxassetid://1845149698",
+	shadow = "rbxassetid://1840776993",
+	celestial = "rbxassetid://9045934037",
+	galaxy = "rbxassetid://9046476113",
+	race = "rbxassetid://1847683499",
 }
 
--- Gameplay ----------------------------------------------------------------------------------------
-C.Train = { cooldown = 0.2, coinsPerPower = 0.2, passiveEvery = 1 } -- tap +1, plus +1 every second
+C.Train = { cooldown = 0.2, coinsPerPower = 0.2, passiveEvery = 1 }
 C.Flight = { baseSpeed = 42, accel = 3.5, verticalSpeed = 32, minWing = 2, maxHeightAbove = 520 }
 
--- Wings: requirement is Wing Power (wp), rebirths, or a daily-streak reward. mult multiplies Wing Power.
--- style picks the look in WingBuilder; colors are { main, tip, glow }.
 C.Wings = {
 	{ id = 1, name = "Starter Wings", rarity = "Common", wp = 0, mult = 1, speed = 0, style = "feather", size = 0.8,
 		colors = { "E9EEF5", "C4CFDF", "FFFFFF" }, desc = "Every legend starts small." },
@@ -80,7 +72,6 @@ C.Wings = {
 		colors = { "FF5C8A", "5BD46B", "3FA2FF" }, rainbow = true, desc = "Game pass exclusive. Every colour at once." },
 }
 
--- Worlds sit far apart along X. pad is the training-pad multiplier there; cost unlocks it with coins.
 C.Worlds = {
 	{ id = 1, key = "spawn", name = "Sky Haven", cost = 0, pad = 1, origin = Vector3.new(0, 120, 0),
 		ground = "6FCF5A", rock = "8B6B4A", accent = "3FB0FF", sky = "8FD3FF", fog = "CDEBFF", music = "spawn" },
@@ -99,9 +90,8 @@ C.Worlds = {
 	{ id = 8, key = "galaxy", name = "Galaxy Dimension", cost = 150000000, pad = 128, origin = Vector3.new(21000, 400, 0),
 		ground = "241A4D", rock = "120C2B", accent = "FF7AE5", sky = "0B0820", fog = "1B1440", music = "galaxy" },
 }
-C.WorldRadius = 420 -- studs: players are kept inside their world's bubble
+C.WorldRadius = 420
 
--- Pets: bonus is added to the multiplier (0.25 = +25%). kind = "power", "coins" or "speed".
 C.Pets = {
 	{ id = 1, name = "Puff Bunny", rarity = "Common", kind = "power", bonus = 0.1, color = "FFFFFF", shape = "bunny" },
 	{ id = 2, name = "Sky Chick", rarity = "Common", kind = "speed", bonus = 0.08, color = "FFE066", shape = "bird" },
@@ -129,7 +119,6 @@ C.Pets = {
 	{ id = 24, name = "Star Whale", rarity = "Divine", kind = "power", bonus = 150.0, color = "2DE2E6", shape = "whale" },
 }
 
--- Eggs: one per world (plus a gem egg). chances add up to 100.
 C.Eggs = {
 	{ id = 1, world = 1, name = "Cloud Egg", cost = 100, currency = "coins", pets = { { 1, 60 }, { 2, 30 }, { 3, 10 } } },
 	{ id = 2, world = 2, name = "Leaf Egg", cost = 1200, currency = "coins", pets = { { 4, 60 }, { 5, 32 }, { 6, 8 } } },
@@ -141,11 +130,10 @@ C.Eggs = {
 	{ id = 8, world = 8, name = "Cosmic Egg", cost = 700000000, currency = "coins", pets = { { 22, 70 }, { 23, 27 }, { 24, 3 } } },
 	{ id = 9, world = 1, name = "Gem Egg", cost = 75, currency = "gems", pets = { { 6, 50 }, { 9, 30 }, { 12, 15 }, { 15, 5 } } },
 }
-C.ShinyChance = 1 / 40 -- shiny pets give 1.5x their bonus
+C.ShinyChance = 1 / 40
 C.PetInventoryMax = 60
 C.PetSlotsBase = 3
 
--- Upgrades bought with coins. cost(level) = base * growth ^ level
 C.Upgrades = {
 	{ key = "power", name = "Wing Power", desc = "+25% Wing Power per level", base = 100, growth = 1.6, max = 50, per = 0.25 },
 	{ key = "training", name = "Training Efficiency", desc = "+1 to every tap per level", base = 200, growth = 1.7, max = 25, per = 1 },
@@ -162,7 +150,6 @@ C.Feathers = { perWorld = 26, respawn = 30, baseCoins = 5, basePower = 3, range 
 C.Race = { rings = 9, lobbyTime = 8, countdown = 3, timeLimit = 120, ringRadius = 16,
 	rewards = { { coins = 3, gems = 5 }, { coins = 2, gems = 3 }, { coins = 1.5, gems = 2 }, { coins = 1, gems = 1 } } }
 
--- Daily rewards: a 7-day cycle. claim every 20 h; miss more than 48 h and the streak restarts.
 C.Daily = {
 	cooldown = 20 * 3600, grace = 48 * 3600,
 	rewards = {
@@ -172,7 +159,6 @@ C.Daily = {
 	},
 }
 
--- Quests: three at a time from this pool, targets grow with each completion.
 C.Quests = {
 	{ key = "power", text = "Earn %s Wing Power", stat = "totalWp", base = 200, growth = 3, coins = 150, gems = 2 },
 	{ key = "feathers", text = "Collect %s feathers", stat = "feathers", base = 10, growth = 1.6, coins = 200, gems = 2 },
@@ -184,14 +170,11 @@ C.Quests = {
 	{ key = "train", text = "Train %s times", stat = "taps", base = 100, growth = 2, coins = 120, gems = 1 },
 }
 
--- Gem boosts (no Robux): a timed 2x Wing Power.
 C.GemShop = {
 	{ key = "boost15", name = "2x Wing Power (15 min)", gems = 30, boost = 900 },
 	{ key = "boost60", name = "2x Wing Power (1 hour)", gems = 100, boost = 3600 },
 }
 
--- Robux items. Create them on the Creator Dashboard and paste the ids here: an item with id 0 is shown
--- as "not on sale yet" and can't be bought, so there are no fake purchase buttons.
 C.GamePasses = {
 	{ key = "vip", name = "VIP", id = 0, desc = "+25% Wing Power, +25% coins and a VIP tag." },
 	{ key = "double_power", name = "Double Wing Power", id = 0, desc = "Every +1 becomes +2, forever." },

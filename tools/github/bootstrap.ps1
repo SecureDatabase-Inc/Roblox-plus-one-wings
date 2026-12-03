@@ -1,17 +1,3 @@
-<#
-.SYNOPSIS
-  Sets up the +1 Wings repository on GitHub from the planning files in planning/:
-  commits pending changes, creates the organization repository, pushes the full history,
-  and creates the labels, milestones and issues. Safe to run again: anything that already
-  exists is updated or skipped, never duplicated.
-
-.EXAMPLE
-  powershell -ExecutionPolicy Bypass -File tools\github\bootstrap.ps1
-  powershell -ExecutionPolicy Bypass -File tools\github\bootstrap.ps1 -Org SecureDatabase-Inc -Repo Roblox-plus-one-wings -Visibility public
-
-  Runs as whoever is signed in to git and the GitHub CLI (gh), so commits, the repository,
-  labels, milestones and issues are all attributed to that account. Needs git and gh 2.x.
-#>
 param(
   [string]$Org = "SecureDatabase-Inc",
   [string]$Repo = "Roblox-plus-one-wings",
@@ -19,8 +5,6 @@ param(
   [string]$CommitMessage = "chore(github): add issue and PR templates, contributing guide, roadmap and planning-as-code"
 )
 
-# "Continue": Windows PowerShell 5.1 turns git's normal progress output on stderr into errors under "Stop".
-# Failures are detected from exit codes instead (see Run).
 $ErrorActionPreference = "Continue"
 $root = (Resolve-Path (Join-Path $PSScriptRoot "..\..")).Path
 Set-Location $root
@@ -34,7 +18,6 @@ function Ok($text) { Write-Host "    ok  $text" -ForegroundColor Green }
 function Skip($text) { Write-Host "    --  $text" -ForegroundColor DarkGray }
 function Fail($text) { Write-Host "    !!  $text" -ForegroundColor Red; $script:failures++ }
 function ReadJson($path) { Get-Content -Raw -Encoding UTF8 -ErrorAction Stop $path | ConvertFrom-Json -ErrorAction Stop }
-# run a native command, return its output, and throw with the output if it fails
 function Run {
   param([string]$exe, [string[]]$argv)
   $out = & $exe @argv 2>&1 | ForEach-Object { "$_" } | Out-String
@@ -52,7 +35,6 @@ try {
   Ok "git commits will be authored as $(& git config user.name) <$email>"
 
   Step "Committing local changes"
-  # Studio's lock file must never be tracked
   & git rm --cached --quiet --ignore-unmatch "PlusOneWings.rbxlx.lock" | Out-Null
   Run git @("add", "-A") | Out-Null
   $pending = & git status --porcelain
@@ -94,7 +76,6 @@ try {
       Ok $l.name
     } catch { Fail "$($l.name): $_" }
   }
-  # GitHub's defaults that the typed labels replace
   foreach ($old in @("bug", "enhancement", "documentation")) {
     & gh label delete $old --repo $full --yes 2>$null | Out-Null
     if ($LASTEXITCODE -eq 0) { Ok "removed default label '$old'" }
@@ -123,7 +104,6 @@ try {
     $have = $current | Where-Object { $_.title -eq $i.title } | Select-Object -First 1
     if ($have) { $numbers[$i.key] = $have.number }
   }
-  # epics last, so their checklists can link the real issue numbers
   $ordered = @($issues | Where-Object { -not $_.epicOf }) + @($issues | Where-Object { $_.epicOf })
   foreach ($i in $ordered) {
     if ($numbers.ContainsKey($i.key)) { Skip "#$($numbers[$i.key]) $($i.title)"; continue }
@@ -134,14 +114,14 @@ try {
       foreach ($c in $issues) {
         if ($c.key -ne $i.key -and $c.key.StartsWith($i.epicOf) -and $numbers.ContainsKey($c.key)) { $lines += "- [ ] #$($numbers[$c.key])" }
       }
-      $body = $body.Replace("{{CHECKLIST}}", ($lines -join "`n"))
+      $body = $body.Replace("{{CHECKLIST}}", ($lines -join [string][char]10))
     }
     $tmp = [System.IO.Path]::GetTempFileName()
     [System.IO.File]::WriteAllText($tmp, $body, (New-Object System.Text.UTF8Encoding($false)))
     try {
       $argv = @("issue", "create", "--repo", $full, "--title", $i.title, "--body-file", $tmp, "--milestone", $i.milestone)
       foreach ($lb in $i.labels) { $argv += @("--label", $lb) }
-      $url = ((Run gh $argv) -split "`r?`n" | Where-Object { $_ -match "^https://" } | Select-Object -Last 1).Trim()
+      $url = ((Run gh $argv) -split '\r?\n' | Where-Object { $_ -match "^https://" } | Select-Object -Last 1).Trim()
       $numbers[$i.key] = [int]($url.Split("/")[-1])
       Ok "#$($numbers[$i.key]) $($i.title)"
     } catch { Fail "$($i.title): $_" }

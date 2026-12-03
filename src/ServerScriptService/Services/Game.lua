@@ -1,4 +1,3 @@
--- +1 Wings: the server-authoritative game rules. Every reward, cost and unlock is decided here.
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
@@ -15,12 +14,11 @@ local Data = require(script.Parent.Data)
 local Map = require(script.Parent.Map)
 
 local Game = {}
-local live = {} -- player -> runtime state { lastTap, feathers = {id -> t}, lastPos, flying, strikes, padMult }
+local live = {}
 Game.live = live
 Game.now = function() return os.time() end
 
 local function grantCoins(player, d, amount)
-	-- small amounts (0.2 a tap early on) add up instead of rounding away to nothing
 	local l = live[player]
 	local exact = amount * Util.coinMultiplier(d) + (l and l.coinCarry or 0)
 	local whole = math.floor(exact)
@@ -36,7 +34,6 @@ local function addPower(player, d, amount)
 	Game.checkWings(player, d)
 end
 
--- leaderstats shown in the player list
 local function stats(player, d)
 	local ls = player:FindFirstChild("leaderstats")
 	if not ls then
@@ -60,7 +57,6 @@ local function changed(player, d)
 end
 Game.changed = changed
 
--- what the client sees: the data plus everything it needs to show without doing maths
 Data.snapshot = function(player, d)
 	local now = Game.now()
 	local quests = {}
@@ -86,7 +82,6 @@ Data.snapshot = function(player, d)
 	}
 end
 
--- wings ------------------------------------------------------------------------------------------------
 function Game.checkWings(player, d)
 	local best
 	for _, w in ipairs(Config.Wings) do
@@ -97,7 +92,6 @@ function Game.checkWings(player, d)
 		end
 	end
 	if best then
-		-- equip the newest wing automatically if it is stronger: the core "my wings evolved" moment
 		local cur = Util.WingById[d.equippedWing]
 		if best.mult > cur.mult then
 			d.equippedWing = best.id
@@ -125,7 +119,6 @@ function Game.attachWings(player)
 	player:SetAttribute("Wing", d.equippedWing)
 end
 
--- training: tap for +1, and +1 every second for everyone ---------------------------------------------------
 local function powerGain(player, d, base)
 	local l = live[player]
 	local pad = l and l.padMult or 1
@@ -150,7 +143,6 @@ function Game.train(player)
 end
 Net.on("Train", 8, 8, function(player) Game.train(player) end)
 
--- equip, upgrades, worlds, rebirth --------------------------------------------------------------------------
 Net.on("EquipWing", 3, 5, function(player, id)
 	local d = Data.get(player)
 	id = Net.int(id, 1, 100)
@@ -226,7 +218,6 @@ Net.on("Rebirth", 0.5, 1, function(player)
 		Net.fx(player, "deny", { text = "You need " .. Util.short(cost) .. " Wing Power to rebirth" })
 		return
 	end
-	-- you lose: Wing Power and coins. You keep: wings, pets, worlds, upgrades, gems.
 	d.rebirths = d.rebirths + 1
 	d.stats.rebirths = d.rebirths
 	d.wp = 0
@@ -237,7 +228,6 @@ Net.on("Rebirth", 0.5, 1, function(player)
 	changed(player, d)
 end)
 
--- pets and eggs ---------------------------------------------------------------------------------------------
 local function rollPet(egg)
 	local total = 0
 	for _, e in ipairs(egg.pets) do total = total + e[2] end
@@ -282,7 +272,6 @@ Net.on("Hatch", 1.5, 3, function(player, eggId, count)
 		table.insert(d.pets, pet)
 		table.insert(results, pet)
 		d.stats.hatched = d.stats.hatched + 1
-		-- fill a free slot with the new pet automatically
 		if #d.equippedPets < Util.petSlots(d) then table.insert(d.equippedPets, pet.uid) end
 	end
 	Game.replicatePets(player, d)
@@ -355,7 +344,6 @@ Net.on("DeletePet", 6, 10, function(player, uid)
 	changed(player, d)
 end)
 
--- quests ----------------------------------------------------------------------------------------------------
 function Game.questDef(key)
 	for _, q in ipairs(Config.Quests) do
 		if q.key == key then return q end
@@ -397,13 +385,12 @@ Net.on("ClaimQuest", 3, 4, function(player, index)
 	changed(player, d)
 end)
 
--- daily rewards ------------------------------------------------------------------------------------------------
 Net.on("ClaimDaily", 1, 2, function(player)
 	local d = Data.get(player)
 	if not d then return end
 	local now = Game.now()
 	if d.daily.last > 0 and now - d.daily.last < Config.Daily.cooldown then return end
-	if d.daily.last > 0 and now - d.daily.last > Config.Daily.grace then d.daily.day = 0 end -- streak lost
+	if d.daily.last > 0 and now - d.daily.last > Config.Daily.grace then d.daily.day = 0 end
 	local day = d.daily.day % 7 + 1
 	local r = Config.Daily.rewards[day]
 	local scale = 1 + d.rebirths
@@ -421,7 +408,6 @@ Net.on("ClaimDaily", 1, 2, function(player)
 	changed(player, d)
 end)
 
--- gem shop, settings, tutorial -------------------------------------------------------------------------------
 Net.on("GemShop", 1, 2, function(player, key)
 	local d = Data.get(player)
 	key = Net.str(key, 16)
@@ -458,7 +444,6 @@ Net.on("Tutorial", 2, 4, function(player, step)
 	end
 end)
 
--- flight: the client flies, the server checks ------------------------------------------------------------------
 Net.on("Fly", 2, 4, function(player, on)
 	local d = Data.get(player)
 	local l = live[player]
@@ -474,7 +459,6 @@ Net.on("Fly", 2, 4, function(player, on)
 	changed(player, d)
 end)
 
--- Robux: game passes and developer products (only items with a real id are ever offered) ----------------------
 local receipts
 pcall(function() receipts = DataStoreService:GetDataStore("WingsReceipts_v1") end)
 
@@ -525,7 +509,6 @@ MarketplaceService.ProcessReceipt = function(info)
 		if p.id ~= 0 and p.id == info.ProductId then prod = p end
 	end
 	if not prod then return Enum.ProductPurchaseDecision.NotProcessedYet end
-	-- grant exactly once per purchase id, even across servers
 	local key = tostring(info.PlayerId) .. "_" .. tostring(info.PurchaseId)
 	local first = true
 	if receipts then
@@ -550,7 +533,6 @@ MarketplaceService.ProcessReceipt = function(info)
 	return Enum.ProductPurchaseDecision.PurchaseGranted
 end
 
--- per-player loop: passive +1, pads, feathers, flight checks, world bounds ------------------------------------------
 local function setupCharacter(player, char)
 	local d = Data.get(player)
 	if not d then return end
@@ -597,7 +579,6 @@ Game.step = function(dt)
 		if d and root then
 			local pos = root.Position
 			local w = Util.WorldById[d.world]
-			-- keep players inside their world's bubble (and out of locked worlds)
 			if not inWorld(pos, w) and now - (l.teleportedAt or 0) > 2 then
 				l.lastPos = nil
 				l.safePos = nil
@@ -607,7 +588,6 @@ Game.step = function(dt)
 				Net.fx(player, "flight", { on = false })
 				pos = root.Position
 			end
-			-- flying: speed check against what the player's wings allow, distance for quests
 			if l.lastPos and now - (l.teleportedAt or 0) > 1 then
 				local delta = pos - l.lastPos
 				local flat = Vector3.new(delta.X, 0, delta.Z).Magnitude
@@ -615,7 +595,6 @@ Game.step = function(dt)
 				if flat > allowed and flat > 6 then
 					l.strikes = l.strikes + 1
 					if l.strikes >= 3 then
-						-- back to the last position that passed the check
 						l.strikes = 0
 						local back = l.safePos or l.lastPos
 						char:PivotTo(CFrame.new(back))
@@ -628,7 +607,6 @@ Game.step = function(dt)
 				end
 			end
 			l.lastPos = pos
-			-- training pad underfoot multiplies everything
 			local pad = 1
 			for _, p in ipairs(Map.pads) do
 				if p.world == d.world and (Vector3.new(pos.X - p.pos.X, 0, pos.Z - p.pos.Z)).Magnitude < p.radius and math.abs(pos.Y - p.pos.Y) < 8 then
@@ -689,7 +667,6 @@ end
 
 RunService.Heartbeat:Connect(function(dt) Game.step(dt) end)
 
--- the client asks for the leaderboards when it opens the panel
 Net.answer("Leaderboards", function() return Game.boards end)
 Net.answer("State", function(player)
 	local d = Data.get(player)

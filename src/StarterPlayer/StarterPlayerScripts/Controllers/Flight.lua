@@ -1,6 +1,3 @@
--- +1 Wings: flying. Works the same on keyboard, gamepad and touch because it steers with Humanoid.MoveDirection
--- (which every Roblox control scheme already drives) and adds up/down from Space/Q, A/B or the on-screen arrows.
--- The client moves the character (it owns its physics); the server checks the speed against the player's wings.
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
@@ -60,7 +57,7 @@ function Flight.start()
 	mover.RelativeTo = Enum.ActuatorRelativeTo.World
 	mover.VelocityConstraintMode = Enum.VelocityConstraintMode.Vector
 	mover.MaxForce = 1e6
-	velocity = root.AssemblyLinearVelocity + Vector3.new(0, 18, 0) -- a little hop into the air
+	velocity = root.AssemblyLinearVelocity + Vector3.new(0, 18, 0)
 	mover.VectorVelocity = velocity
 	mover.Parent = root
 	aligner = Instance.new("AlignOrientation")
@@ -71,7 +68,6 @@ function Flight.start()
 	aligner.CFrame = root.CFrame.Rotation
 	aligner.Parent = root
 	hum.PlatformStand = true
-	-- stop the walk/idle animations so the flying pose (Visuals) takes over cleanly
 	local animator = hum:FindFirstChildOfClass("Animator")
 	if animator then
 		for _, t in ipairs(animator:GetPlayingAnimationTracks()) do t:Stop(0.2) end
@@ -88,7 +84,6 @@ function Flight.toggle(canFly)
 	end
 end
 
--- up/down from keys, gamepad buttons and the touch arrows
 local held = {}
 local UP = { [Enum.KeyCode.Space] = true, [Enum.KeyCode.ButtonA] = true }
 local DOWN = { [Enum.KeyCode.Q] = true, [Enum.KeyCode.LeftControl] = true, [Enum.KeyCode.ButtonB] = true }
@@ -125,7 +120,6 @@ function Flight.update(dt, S)
 	local flat = Vector3.new(look.X, 0, look.Z)
 	flat = flat.Magnitude > 1e-3 and flat.Unit or Vector3.new(0, 0, -1)
 	local up = verticalInput()
-	-- moving forward follows the camera's pitch, so you can dive and climb just by looking
 	local forward = move:Dot(flat)
 	local dir = move + Vector3.new(0, look.Y * math.max(forward, 0) + up, 0)
 	local speed = (S and S.speed) or F.baseSpeed
@@ -135,9 +129,8 @@ function Flight.update(dt, S)
 		local horiz = Vector3.new(dir.X, 0, dir.Z)
 		target = horiz * speed + Vector3.new(0, math.clamp(dir.Y, -1, 1) * math.max(F.verticalSpeed, speed * 0.7), 0)
 	else
-		target = Vector3.new(0, math.sin(os.clock() * 2) * 1.2, 0) -- hover with a gentle bob
+		target = Vector3.new(0, math.sin(os.clock() * 2) * 1.2, 0)
 	end
-	-- stay inside the world's height limit
 	local w = S and Util.WorldById[S.world]
 	if w then
 		local ceiling = w.origin.Y + F.maxHeightAbove - 12
@@ -145,13 +138,11 @@ function Flight.update(dt, S)
 	end
 	velocity = velocity:Lerp(target, 1 - math.exp(-dt * F.accel))
 	mover.VectorVelocity = velocity
-	-- face where you're going; lean into speed, bank into turns
 	local h = Vector3.new(velocity.X, 0, velocity.Z)
 	local facing = h.Magnitude > 2 and h.Unit or flat
 	local lean = -math.clamp(h.Magnitude / speed, 0, 1) * 1.05
 	local turn = facing:Cross(flat).Y
 	aligner.CFrame = CFrame.lookAt(Vector3.zero, facing) * CFrame.Angles(lean, 0, math.clamp(turn * 0.8, -0.6, 0.6))
-	-- land when descending onto the ground
 	if up < 0 or velocity.Y < -8 then
 		landRay.FilterDescendantsInstances = { char }
 		local hit = Workspace:Raycast(root.Position, Vector3.new(0, -4.5, 0), landRay)

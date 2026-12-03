@@ -1,5 +1,3 @@
--- +1 Wings: the client. Wires the server's state and effects to the UI, flight and visuals, handles input,
--- and opens shops, eggs and portals when you walk up to them.
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local UserInputService = game:GetService("UserInputService")
@@ -22,8 +20,6 @@ local remotes = ReplicatedStorage:WaitForChild("WingsRemotes")
 local Action, StateEvent, FxEvent, Query = remotes.Action, remotes.State, remotes.Fx, remotes.Query
 
 pcall(function() StarterGui:SetCoreGuiEnabled(Enum.CoreGuiType.PlayerList, false) end)
--- ask for the chat window in the bottom-right corner (not every chat version honours it; the menu also sits
--- below the chat area so its buttons are never covered)
 task.spawn(function()
 	local TextChatService = game:GetService("TextChatService")
 	local window = TextChatService:WaitForChild("ChatWindowConfiguration", 10)
@@ -35,7 +31,7 @@ task.spawn(function()
 	end
 end)
 
-local S -- the latest snapshot from the server
+local S
 local function send(name, ...) Action:FireServer(name, ...) end
 Flight.send = send
 
@@ -80,13 +76,11 @@ Flight.onChange(function(on)
 end)
 Flight.onLand = function() Visuals.play("land") end
 
--- touch arrows while flying
 ui.upBtn.face.MouseButton1Down:Connect(function() Flight.touchVertical = 1 end)
 ui.upBtn.face.MouseButton1Up:Connect(function() Flight.touchVertical = 0 end)
 ui.downBtn.face.MouseButton1Down:Connect(function() Flight.touchVertical = -1 end)
 ui.downBtn.face.MouseButton1Up:Connect(function() Flight.touchVertical = 0 end)
 
--- input: E / gamepad X to train (hold to keep training), F / gamepad Y to fly, gamepad Back closes panels
 local trainHeld = false
 ContextActionService:BindAction("WingsTrain", function(_, state)
 	trainHeld = state == Enum.UserInputState.Begin
@@ -101,13 +95,11 @@ UserInputService.InputBegan:Connect(function(input, processed)
 	if processed then return end
 	if input.KeyCode == Enum.KeyCode.ButtonSelect then ui:close() end
 end)
--- holding the on-screen TRAIN button keeps training too
 local buttonHeld = false
 ui.trainBtn.face.MouseButton1Down:Connect(function() buttonHeld = true end)
 ui.trainBtn.face.MouseButton1Up:Connect(function() buttonHeld = false end)
 ui.trainBtn.face.MouseLeave:Connect(function() buttonHeld = false end)
 
--- state from the server -----------------------------------------------------------------------------------------
 local lastWorld, lastSettings
 local function onState(snapshot)
 	if type(snapshot) ~= "table" then return end
@@ -127,13 +119,11 @@ local function onState(snapshot)
 	end
 	ui:render(S)
 	ui:tutorial(S.tutorial, S)
-	-- tutorial steps the client can see happen
 	if S.tutorial == 1 and S.canFly then send("Tutorial", 2) end
 	if not S.canFly and Flight.flying then Flight.stop(true) end
 end
 StateEvent.OnClientEvent:Connect(onState)
 
--- effects from the server ------------------------------------------------------------------------------------------
 local P = Config.Palette
 local fx = {}
 function fx.gain(m)
@@ -206,7 +196,6 @@ function fx.race(m)
 		if S and S.canFly and not Flight.flying then Flight.start() end
 	end
 	if m.state == "lobby" and not ui.raceLobbyTick then
-		-- tick the lobby countdown locally between server updates
 		local endsAt = os.clock() + (m.timeLeft or 0)
 		ui.raceLobbyTick = RunService.Heartbeat:Connect(function()
 			local left = endsAt - os.clock()
@@ -218,7 +207,6 @@ function fx.race(m)
 			end
 		end)
 	end
-	-- a glowing marker on the next ring
 	if (m.nextPos and m.state == "racing") or m.count then
 		if not raceMarker then raceMarker = Visuals.ringMarker() end
 		if m.nextPos then raceMarker.move(m.nextPos) end
@@ -242,7 +230,6 @@ FxEvent.OnClientEvent:Connect(function(kind, m)
 	end
 end)
 
--- walking up to things: stations open their menu, eggs open the hatch window, portals teleport ------------------------
 local spots = {}
 local function indexSpots()
 	spots = {}
@@ -284,7 +271,6 @@ local function checkSpots()
 	end
 end
 
--- startup: loading screen until the world exists and the save has loaded, then the menu --------------------------------
 task.spawn(function()
 	ui:setLoading("Building the sky islands...")
 	while not Workspace:GetAttribute("WingsReady") do task.wait(0.2) end

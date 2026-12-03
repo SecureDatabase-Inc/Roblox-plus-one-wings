@@ -1,10 +1,4 @@
 #!/usr/bin/env python3
-"""+1 Wings sound effects: original sounds made from jsfxr synth layers (MIT-free UNLICENSE library,
-https://github.com/chr15m/jsfxr) plus numpy synthesis for bells, wind, flaps and whooshes.
-
-Every sound is generated from code, so the game owns it outright. Output: out/<name>.wav, .ogg and .mp3.
-usage: python3 make_sfx.py
-"""
 import json
 import os
 import subprocess
@@ -18,8 +12,6 @@ OUT = os.path.join(HERE, "out")
 LAYERS = os.path.join(HERE, "layers")
 rng = np.random.default_rng(2512)
 
-# --- jsfxr layers ---------------------------------------------------------------------------------
-# wave_type: 0 square, 1 sawtooth, 2 sine, 3 noise. Every parameter is set, so no preset randomness.
 BASE = dict(wave_type=0, p_env_attack=0, p_env_sustain=0.05, p_env_punch=0, p_env_decay=0.2, p_base_freq=0.4,
             p_freq_limit=0, p_freq_ramp=0, p_freq_dramp=0, p_vib_strength=0, p_vib_speed=0, p_arp_mod=0, p_arp_speed=0,
             p_duty=0.5, p_duty_ramp=0, p_repeat_speed=0, p_pha_offset=0, p_pha_ramp=0, p_lpf_freq=1, p_lpf_ramp=0,
@@ -46,7 +38,6 @@ SFXR = {
     "pop": dict(wave_type=2, p_base_freq=0.3, p_freq_ramp=0.35, p_env_sustain=0.02, p_env_decay=0.1, p_env_punch=0.5),
 }
 
-
 def render_sfxr():
     layers = []
     for name, params in SFXR.items():
@@ -60,20 +51,15 @@ def render_sfxr():
     subprocess.run(["node", os.path.join(HERE, "render-sfxr.js"), spec, LAYERS], check=True)
     return {n: np.fromfile(os.path.join(LAYERS, n + ".f32"), dtype="<f4").astype(np.float64) for n in SFXR}
 
-
-# --- synthesis helpers ---------------------------------------------------------------------------------
 def t_axis(dur):
     return np.arange(int(dur * SR)) / SR
-
 
 def env_exp(n, attack=0.005, decay=0.3):
     t = np.arange(n) / SR
     a = np.clip(t / max(attack, 1e-4), 0, 1)
     return a * np.exp(-np.maximum(t - attack, 0) / decay)
 
-
 def bell(freq, dur, decay=0.5, bright=1.0):
-    """A bell: inharmonic partials that each die away at their own speed."""
     t = t_axis(dur)
     out = np.zeros_like(t)
     for ratio, amp, d in ((1, 1, 1), (2.0, 0.45 * bright, 0.6), (2.76, 0.3 * bright, 0.45), (5.4, 0.15 * bright, 0.25),
@@ -82,14 +68,11 @@ def bell(freq, dur, decay=0.5, bright=1.0):
     out *= np.clip(t / 0.003, 0, 1)
     return declick(out)
 
-
 def declick(x, ms=25):
-    """Fade the last few milliseconds so a cut-off note never clicks."""
     n = min(len(x) // 3, int(ms / 1000 * SR))
     if n > 1:
         x[-n:] *= np.linspace(1, 0, n)
     return x
-
 
 def tone(freq, dur, wave="sine", attack=0.01, decay=0.4, vib=0.0, vib_rate=6.0, glide_to=None):
     t = t_axis(dur)
@@ -100,17 +83,14 @@ def tone(freq, dur, wave="sine", attack=0.01, decay=0.4, vib=0.0, vib_rate=6.0, 
         w = np.sin(ph)
     elif wave == "tri":
         w = 2 / np.pi * np.arcsin(np.sin(ph))
-    else:  # soft square: a few odd harmonics
+    else:
         w = sum(np.sin(k * ph) / k for k in (1, 3, 5, 7)) * 0.8
     return declick(w * env_exp(len(t), attack, decay))
-
 
 def noise(dur):
     return rng.standard_normal(int(dur * SR))
 
-
 def bandpass_sweep(x, f_from, f_to, q=1.2, steps=48):
-    """Band-pass noise whose centre glides (an airy whoosh); filtered in short overlapping blocks."""
     n = len(x)
     out = np.zeros(n)
     win = np.hanning(2 * (n // steps) + 2)
@@ -128,17 +108,13 @@ def bandpass_sweep(x, f_from, f_to, q=1.2, steps=48):
         out[a:b] += seg * win[: b - a]
     return out
 
-
 def lowpass(x, fc, order=2):
     return signal.sosfilt(signal.butter(order, fc, btype="low", fs=SR, output="sos"), x)
-
 
 def highpass(x, fc, order=2):
     return signal.sosfilt(signal.butter(order, fc, btype="high", fs=SR, output="sos"), x)
 
-
 def place(buf, x, at, gain=1.0, rate=1.0):
-    """Mix x into buf at `at` seconds (optionally resampled to shift the pitch)."""
     if rate != 1.0:
         idx = np.arange(0, len(x) - 1, rate)
         x = np.interp(idx, np.arange(len(x)), x)
@@ -147,7 +123,6 @@ def place(buf, x, at, gain=1.0, rate=1.0):
     if end > i:
         buf[i:end] += gain * x[: end - i]
     return buf
-
 
 def reverb(x, wet=0.18, length=0.9, damp=3500):
     n = int(length * SR)
@@ -159,11 +134,10 @@ def reverb(x, wet=0.18, length=0.9, damp=3500):
     dry[: len(x)] = x
     return dry * (1 - wet) + tail * wet
 
-
 def finish(x, peak_db=-1.0, fade_in=0.002, fade_out=0.03, trim=True, rev=0.0):
     if rev > 0:
         x = reverb(x, wet=rev)
-    x = np.tanh(x * 1.2) / np.tanh(1.2)  # gentle soft-clip glue
+    x = np.tanh(x * 1.2) / np.tanh(1.2)
     if trim:
         nz = np.where(np.abs(x) > 1e-3 * np.max(np.abs(x)))[0]
         x = x[: nz[-1] + 1] if len(nz) else x
@@ -171,7 +145,6 @@ def finish(x, peak_db=-1.0, fade_in=0.002, fade_out=0.03, trim=True, rev=0.0):
     x[:fi] *= np.linspace(0, 1, fi)
     x[-fo:] *= np.linspace(1, 0, fo)
     return x / np.max(np.abs(x)) * 10 ** (peak_db / 20)
-
 
 def chord(notes, at_step, dur, decay, gain=1.0, kind="bell"):
     total = at_step * (len(notes) - 1) + dur
@@ -181,9 +154,7 @@ def chord(notes, at_step, dur, decay, gain=1.0, kind="bell"):
         place(buf, part, i * at_step, gain)
     return buf
 
-
 C5, E5, G5, C6, E6, G6, A5, D6, F5 = 523.25, 659.25, 783.99, 1046.5, 1318.5, 1568.0, 880.0, 1174.7, 698.46
-
 
 def build(S):
     sounds = {}
@@ -213,7 +184,6 @@ def build(S):
     sounds["wing_flap"] = (finish(lowpass(flap, 4000)), "Wing flap: deep whoomp of air and a rustle")
     whoosh = bandpass_sweep(noise(0.9), 250, 3000, q=1.0) * np.sin(np.linspace(0, np.pi, int(0.9 * SR))) ** 2
     sounds["whoosh"] = (finish(whoosh), "Take-off / dash whoosh")
-    # wind loop: brown-ish noise, slowly moving low-pass, crossfaded so the end flows into the start
     dur, xf = 8.0, 1.0
     wind = np.cumsum(noise(dur + xf)) * 0.02
     wind = highpass(wind, 60)
@@ -287,7 +257,6 @@ def build(S):
                           "Level up / milestone")
     return sounds
 
-
 def export(sounds):
     os.makedirs(OUT, exist_ok=True)
     meta = []
@@ -303,7 +272,6 @@ def export(sounds):
     with open(os.path.join(OUT, "sounds.json"), "w") as f:
         json.dump(meta, f, indent=1)
     return meta
-
 
 if __name__ == "__main__":
     meta = export(build(render_sfxr()))
