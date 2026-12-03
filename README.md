@@ -10,7 +10,7 @@ Maintained by [SecureDatabase-Inc](https://github.com/SecureDatabase-Inc). Want 
 
 ## Play it
 
-1. Download **`PlusOneWings.rbxlx`** from this repo (GitHub Actions rebuilds it on every push).
+1. Download **`PlusOneWings.rbxlx`** from this repo (CI checks on every pull request that it matches `src/`).
 2. Open it in Roblox Studio and press **Play**.
 3. To save progress: *File > Publish to Roblox*, then *Game Settings > Security > Enable Studio Access to API Services*.
 
@@ -52,8 +52,10 @@ Walk into shops, eggs and portals to use them.
 ```
 luacheck src                                         # lint
 lua5.1 tools/mock/run.lua src                        # play the whole game through a mock Roblox engine (78 checks)
-python3 tools/build-place.py src PlusOneWings.rbxlx  # rebuild the place file
+python3 tools/build-place.py src PlusOneWings.rbxlx  # rebuild the place file (CI checks it is up to date)
 ```
+
+Changes reach `main` only through reviewed pull requests with a green `ci` check: see [CONTRIBUTING.md](CONTRIBUTING.md).
 
 Or sync live into Studio with [Rojo](https://rojo.space) using `default.project.json`.
 
