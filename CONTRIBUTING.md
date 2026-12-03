@@ -7,8 +7,18 @@
    (for example `feature/12-legon-landmarks`).
 3. **Commit** in small steps using [Conventional Commits](https://www.conventionalcommits.org):
    `feat(map): add Balme Library to the Legon world`, `fix(ui): ...`, `test(mock): ...`, `docs: ...`, `chore(ci): ...`.
-4. **Open a pull request** with the template filled in, `Closes #<issue>`, labels and the milestone.
-5. **Review:** at least one approval from a code owner and a green CI run before merging. Squash-merge.
+4. **Rebuild the place file** if you changed anything in `src/`: `python3 tools/build-place.py src PlusOneWings.rbxlx`,
+   and commit it with your change. CI fails if it is out of date.
+5. **Open a pull request** into `main` with the template filled in, `Closes #<issue>`, labels and the milestone.
+6. **Review and merge.** `main` is protected, so nobody pushes to it directly. A pull request can be merged only when:
+   - it has **one approving review from a teammate** (you can't approve your own), given after your last push;
+   - every review conversation is **resolved**;
+   - the **`ci`** check is green (lint, mock-engine play-through, place file up to date);
+   - the branch is **up to date with `main`** (use "Update branch" on the pull request if it isn't).
+
+   Merges are **squash merges**, and the branch is deleted afterwards.
+
+The rule is kept as code in `planning/rulesets/protect-main.json` and applied with `tools/github/protect-main.ps1`.
 
 ## Running it locally
 
