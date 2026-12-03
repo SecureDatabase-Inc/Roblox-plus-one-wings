@@ -1,11 +1,3 @@
-<#
-.SYNOPSIS
-  Makes the repository's milestones match planning/milestones.json (title, description, due date, state).
-  Creates missing ones and updates existing ones; never deletes. Safe to run again.
-
-.EXAMPLE
-  powershell -ExecutionPolicy Bypass -File tools\github\sync-milestones.ps1
-#>
 param([string]$Repo = "SecureDatabase-Inc/Roblox-plus-one-wings")
 $ErrorActionPreference = "Continue"
 $root = (Resolve-Path (Join-Path $PSScriptRoot "..\..")).Path
