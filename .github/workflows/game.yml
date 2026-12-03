@@ -1,21 +1,26 @@
-name: +1 Wings (test and build the place file)
+name: CI
 
-# Lints the Luau, plays the whole game through against a small Roblox stand-in,
-# then rebuilds PlusOneWings.rbxlx and commits it if it changed.
+# Runs on every pull request and on main. The "ci" job is a required status check:
+# a pull request can only be merged into main when it passes.
+# It lints the Luau, plays the whole game through against a small Roblox stand-in, and checks that
+# PlusOneWings.rbxlx was rebuilt from src/ (contributors rebuild it before committing).
 
 on:
+  pull_request:
   push:
     branches: ["main"]
-    paths: ["src/**", "tools/**", ".github/workflows/game.yml"]
-  pull_request:
-    paths: ["src/**", "tools/**"]
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
-  build:
+  ci:
+    name: ci
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -29,24 +34,16 @@ jobs:
       - name: Play through the game (mock engine)
         run: lua5.1 tools/mock/run.lua src
 
-      - name: Build PlusOneWings.rbxlx
-        run: python3 tools/build-place.py src PlusOneWings.rbxlx
+      - name: Check the place file is up to date
+        run: |
+          python3 tools/build-place.py src /tmp/PlusOneWings.rbxlx
+          if ! cmp -s /tmp/PlusOneWings.rbxlx PlusOneWings.rbxlx; then
+            echo "::error file=PlusOneWings.rbxlx::PlusOneWings.rbxlx is out of date. Run: python3 tools/build-place.py src PlusOneWings.rbxlx and commit it."
+            exit 1
+          fi
 
       - name: Upload the place file
         uses: actions/upload-artifact@v4
         with:
           name: PlusOneWings-rbxlx
           path: PlusOneWings.rbxlx
-
-      - name: Commit the place file
-        if: github.event_name != 'pull_request'
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add PlusOneWings.rbxlx
-          if git diff --cached --quiet; then
-            echo "Place file unchanged"
-          else
-            git commit -m "Rebuild PlusOneWings.rbxlx"
-            git push
-          fi
