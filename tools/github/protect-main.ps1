@@ -1,13 +1,3 @@
-<#
-.SYNOPSIS
-  Enforces the team workflow on main: work happens on branches, changes land only through pull requests
-  with one approving review, every review thread resolved, and a green "ci" check on an up-to-date branch.
-  Also sets squash-only merging and deletes merged branches. Rule definition: planning/rulesets/protect-main.json.
-  Safe to run again: an existing "Protect main" ruleset is updated in place.
-
-.EXAMPLE
-  powershell -ExecutionPolicy Bypass -File tools\github\protect-main.ps1
-#>
 param([string]$Repo = "SecureDatabase-Inc/Roblox-plus-one-wings")
 $ErrorActionPreference = "Continue"
 $root = (Resolve-Path (Join-Path $PSScriptRoot "..\..")).Path
@@ -28,7 +18,7 @@ if ($existing) {
 }
 if ($LASTEXITCODE -eq 0) {
   Write-Host "    ok  '$name' is active on main" -ForegroundColor Green
-  Write-Host "        pull request + 1 approval + resolved threads + green 'ci' on an up-to-date branch; no force-push or deletion"
+  Write-Host "        pull request + resolved threads + green 'ci' on an up-to-date branch; no force-push or deletion; the maintainer can merge without a second approval"
 } else { Write-Host "    !!  $($out.Trim())" -ForegroundColor Red; $failures++ }
 
 Write-Host ""

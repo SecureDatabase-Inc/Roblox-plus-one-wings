@@ -1,4 +1,3 @@
--- luacheck settings for Roblox Luau written in Lua 5.1-compatible syntax
 std = "lua51"
 max_line_length = false
 read_globals = {

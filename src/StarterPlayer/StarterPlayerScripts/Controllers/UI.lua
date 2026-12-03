@@ -1,5 +1,3 @@
--- +1 Wings: the whole interface. HUD, side menu, every panel, popups, race HUD, loading and menu screens.
--- The UI never decides anything: buttons send actions to the server and redraw from the state it sends back.
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
@@ -40,11 +38,9 @@ function UI.new(ctx)
 	return self
 end
 
--- HUD ------------------------------------------------------------------------------------------------------
 function UI:buildHud()
 	local hud = new("Frame", { Name = "Hud", BackgroundTransparency = 1, Size = UDim2.fromScale(1, 1), Visible = false }, self.gui)
 	self.hud = hud
-	-- Wing Power, top centre
 	local card = new("Frame", { AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 6), Size = UDim2.fromOffset(330, 78), BackgroundColor3 = WHITE }, hud)
 	K.corner(card, 24)
 	K.stroke(card, P.Navy, 3.5)
@@ -55,7 +51,6 @@ function UI:buildHud()
 	K.text(card, { Text = "WING POWER", Font = K.font, TextColor3 = P.Muted, TextXAlignment = Enum.TextXAlignment.Left, Size = UDim2.new(1, -92, 0, 20), Position = UDim2.fromOffset(82, 50) })
 	self.powerCard = card
 	self.powerScale = new("UIScale", {}, card)
-	-- chips under it: multiplier, pad, boost
 	local chips = new("Frame", { AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 90), Size = UDim2.fromOffset(420, 30), BackgroundTransparency = 1 }, hud)
 	new("UIListLayout", { FillDirection = Enum.FillDirection.Horizontal, HorizontalAlignment = Enum.HorizontalAlignment.Center, Padding = UDim.new(0, 8) }, chips)
 	local function chip(color)
@@ -69,7 +64,6 @@ function UI:buildHud()
 	self.multChip, self.multText = chip(P.SkyDeep)
 	self.padChip, self.padText = chip(P.Mint)
 	self.boostChip, self.boostText = chip(P.Magenta)
-	-- player card, top left
 	local pc = new("Frame", { AnchorPoint = Vector2.new(0, 1), Position = UDim2.new(0, 12, 1, -12), Size = UDim2.fromOffset(280, 92), BackgroundColor3 = P.Navy, BackgroundTransparency = 0.15 }, hud)
 	K.corner(pc, 18)
 	K.stroke(pc, WHITE, 2)
@@ -82,15 +76,12 @@ function UI:buildHud()
 	self.nameText = K.text(pc, { Text = Players.LocalPlayer.DisplayName, Font = K.font, TextColor3 = WHITE, TextXAlignment = Enum.TextXAlignment.Left, Size = UDim2.new(1, -96, 0, 24), Position = UDim2.fromOffset(86, 8) })
 	self.wingText = K.text(pc, { Text = "", Font = K.body, TextXAlignment = Enum.TextXAlignment.Left, Size = UDim2.new(1, -96, 0, 18), Position = UDim2.fromOffset(86, 36) })
 	self.infoText = K.text(pc, { Text = "", Font = K.body, TextColor3 = Color3.fromHex("BFD4F2"), TextXAlignment = Enum.TextXAlignment.Left, Size = UDim2.new(1, -96, 0, 16), Position = UDim2.fromOffset(86, 60) })
-	-- currencies, top right
 	local cur = new("Frame", { AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -14, 0, 8), Size = UDim2.fromOffset(190, 160), BackgroundTransparency = 1 }, hud)
 	new("UIListLayout", { Padding = UDim.new(0, 10), HorizontalAlignment = Enum.HorizontalAlignment.Right }, cur)
 	local _, coins = K.pill(cur, "$", P.Gold)
 	local _, gems = K.pill(cur, "◆", P.Magenta)
 	local _, reb = K.pill(cur, "★", Color3.fromHex("A855F7"))
 	self.coinText, self.gemText, self.rebirthText = coins, gems, reb
-	-- side menu, left
-	-- left edge, below the Roblox chat window (which sits top-left and would take the clicks)
 	local menu = new("Frame", { AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(0, 12, 0.5, 70), Size = UDim2.fromOffset(240, 372), BackgroundTransparency = 1 }, hud)
 	new("UIGridLayout", { CellSize = UDim2.fromOffset(74, 86), CellPadding = UDim2.fromOffset(8, 6), SortOrder = Enum.SortOrder.LayoutOrder }, menu)
 	self.badges = {}
@@ -110,18 +101,15 @@ function UI:buildHud()
 			self:toggle(it[1])
 		end)
 	end
-	-- train and fly, bottom centre
 	local bottom = new("Frame", { AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -18), Size = UDim2.fromOffset(460, 96), BackgroundTransparency = 1 }, hud)
 	self.trainBtn = K.button(bottom, "+1  TRAIN", P.SkyDeep, { Size = UDim2.fromOffset(230, 84), Position = UDim2.fromOffset(0, 0) })
 	self.trainBtn.onClick(function() self.ctx.train() end)
 	self.flyBtn = K.button(bottom, "FLY  (F)", P.Magenta, { Size = UDim2.fromOffset(200, 84), Position = UDim2.fromOffset(248, 0) })
 	self.flyBtn.onClick(function() self.ctx.toggleFly() end)
-	-- up/down while flying on touch screens
 	local updown = new("Frame", { AnchorPoint = Vector2.new(1, 1), Position = UDim2.new(1, -20, 1, -130), Size = UDim2.fromOffset(84, 180), BackgroundTransparency = 1, Visible = false }, hud)
 	self.upBtn = K.button(updown, "▲", P.Sky, { Size = UDim2.fromOffset(80, 80) })
 	self.downBtn = K.button(updown, "▼", P.Sky, { Size = UDim2.fromOffset(80, 80), Position = UDim2.fromOffset(0, 94) })
 	self.upDown = updown
-	-- quest tracker, right
 	local qt = new("Frame", { AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -14, 0, 190), Size = UDim2.fromOffset(250, 76), BackgroundColor3 = P.Navy, BackgroundTransparency = 0.15 }, hud)
 	K.corner(qt, 16)
 	K.stroke(qt, WHITE, 2)
@@ -130,11 +118,9 @@ function UI:buildHud()
 	local _, qfill = K.bar(qt, { Position = UDim2.fromOffset(0, 30) })
 	self.questFill = qfill
 	self.questTracker = qt
-	-- toasts, right side under the tracker
 	local toasts = new("Frame", { AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -14, 0, 280), Size = UDim2.fromOffset(300, 300), BackgroundTransparency = 1 }, hud)
 	new("UIListLayout", { Padding = UDim.new(0, 8), HorizontalAlignment = Enum.HorizontalAlignment.Right, SortOrder = Enum.SortOrder.LayoutOrder }, toasts)
 	self.toasts = toasts
-	-- tutorial hint, above the train button
 	local tip = new("Frame", { AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -124), Size = UDim2.fromOffset(460, 54), BackgroundColor3 = P.Gold, Visible = false }, hud)
 	K.corner(tip, 18)
 	K.stroke(tip, P.Navy, 3)
@@ -143,10 +129,7 @@ function UI:buildHud()
 	self.tipScale = new("UIScale", {}, tip)
 end
 
--- panels ------------------------------------------------------------------------------------------------------
 function UI:panel(key, title, color)
-	-- the backdrop is a sibling of the box, never a parent of its buttons: a hidden button with buttons nested
-	-- inside it keeps Roblox's "pressed" state and swallows the next click anywhere on screen
 	local dim = new("Frame", { Name = key, Active = true, BackgroundColor3 = P.Ink, BackgroundTransparency = 0.45, Size = UDim2.fromScale(1, 1), Visible = false, ZIndex = 5 }, self.gui)
 	local backdrop = new("TextButton", { Name = "Backdrop", Text = "", AutoButtonColor = false, BackgroundTransparency = 1, Size = UDim2.fromScale(1, 1), ZIndex = 5 }, dim)
 	local box = new("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.52), Size = UDim2.fromOffset(760, 520), BackgroundColor3 = P.Panel, ZIndex = 6 }, dim)
@@ -163,7 +146,6 @@ function UI:panel(key, title, color)
 	close.onClick(function() self:close() end)
 	local body = new("Frame", { Name = "Body", Position = UDim2.fromOffset(18, 78), Size = UDim2.new(1, -36, 1, -94), BackgroundTransparency = 1, ZIndex = 5 }, box)
 	local scale = new("UIScale", {}, box)
-	-- clicking the dark backdrop (outside the box) closes the panel
 	K.press(backdrop, function()
 		if self.open == key then self:close() end
 	end)
@@ -205,7 +187,6 @@ local function zt(parent, props)
 	return t
 end
 
--- a ViewportFrame showing a model, optionally spinning
 local spinners = {}
 local function viewport(parent, model, dist, spin, props)
 	local vf = new("ViewportFrame", { BackgroundTransparency = 1, Size = UDim2.fromScale(1, 1), ZIndex = 6, Ambient = Color3.fromHex("C8D8F0"), LightColor = WHITE, LightDirection = Vector3.new(-1, -1, -1) }, parent)
@@ -265,7 +246,6 @@ function UI:close()
 	spinners = {}
 end
 
--- what each panel depends on: it is only redrawn when this changes (not on every +1)
 local function sig(key, S)
 	local parts = {}
 	local function add(v) parts[#parts + 1] = tostring(v) end
@@ -308,7 +288,6 @@ function UI:refreshPanel(force)
 	self.lastSig, self.lastSigPanel = s, self.open
 	local fn = self["draw_" .. self.open]
 	local body = self.panels[self.open].body
-	-- keep the scroll position across redraws
 	local scrollY = {}
 	for _, d in ipairs(body:GetDescendants()) do
 		if d:IsA("ScrollingFrame") then table.insert(scrollY, d.CanvasPosition) end
@@ -325,7 +304,6 @@ function UI:refreshPanel(force)
 	end
 end
 
--- wings ----------------------------------------------------------------------------------------------------
 function UI:draw_wings(body, S)
 	local list = scroller(body, { Size = UDim2.new(0.62, 0, 1, 0) }, UDim2.fromOffset(136, 150))
 	local detail = new("Frame", { Position = UDim2.fromScale(0.64, 0), Size = UDim2.new(0.36, 0, 1, 0), BackgroundColor3 = WHITE, ZIndex = 5 }, body)
@@ -380,7 +358,6 @@ function UI:draw_wings(body, S)
 	end
 end
 
--- pets -------------------------------------------------------------------------------------------------------
 function UI:draw_pets(body, S)
 	local top = new("Frame", { Size = UDim2.new(1, 0, 0, 52), BackgroundTransparency = 1, ZIndex = 5 }, body)
 	zt(top, { Text = string.format("Equipped %d/%d   ·   Inventory %d/%d", #S.equippedPets, S.slots, #S.pets, Config.PetInventoryMax), Font = K.font, TextXAlignment = Enum.TextXAlignment.Left, Size = UDim2.new(0.6, 0, 0, 30), Position = UDim2.fromOffset(0, 10) })
@@ -455,7 +432,6 @@ function UI:draw_egg(body, S, eggId)
 	b3.onClick(function() self.ctx.send("Hatch", egg.id, 3) self:close() end)
 end
 
--- shop --------------------------------------------------------------------------------------------------------
 function UI:draw_shop(body, S)
 	local list = scroller(body, nil, UDim2.fromOffset(226, 150))
 	local function item(order, title, desc, price, color, owned, fn, disabled)
@@ -484,7 +460,6 @@ function UI:draw_shop(body, S)
 	end
 end
 
--- upgrades ----------------------------------------------------------------------------------------------------
 function UI:draw_upgrades(body, S)
 	local list = scroller(body)
 	for i, u in ipairs(Config.Upgrades) do
@@ -504,7 +479,6 @@ function UI:draw_upgrades(body, S)
 	end
 end
 
--- rebirth -----------------------------------------------------------------------------------------------------
 function UI:draw_rebirth(body, S)
 	local cost = S.rebirthCost
 	local ready = S.wp >= cost
@@ -533,7 +507,6 @@ function UI:draw_rebirth(body, S)
 	end)
 end
 
--- worlds ------------------------------------------------------------------------------------------------------
 function UI:draw_worlds(body, S)
 	local list = scroller(body, nil, UDim2.fromOffset(226, 150))
 	for i, w in ipairs(Config.Worlds) do
@@ -559,7 +532,6 @@ function UI:draw_worlds(body, S)
 	end
 end
 
--- quests, daily, leaderboards, settings --------------------------------------------------------------------------
 function UI:draw_quests(body, S)
 	local list = scroller(body)
 	for i, q in ipairs(S.quests) do
@@ -653,7 +625,6 @@ function UI:draw_settings(body, S)
 	end
 end
 
--- a yes/no dialog
 function UI:confirm(title, text, yes)
 	local dim = new("Frame", { Active = true, BackgroundColor3 = P.Ink, BackgroundTransparency = 0.35, Size = UDim2.fromScale(1, 1), ZIndex = 20 }, self.gui)
 	local box = new("Frame", { Active = true, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(440, 230), BackgroundColor3 = P.Panel, ZIndex = 20 }, dim)
@@ -677,11 +648,9 @@ function UI:confirm(title, text, yes)
 	n.onClick(done)
 end
 
--- overlays: toasts, floating +1, unlocks, hatching, rewards, race ------------------------------------------------
 function UI:buildOverlays()
 	self.fx = new("Frame", { BackgroundTransparency = 1, Size = UDim2.fromScale(1, 1), ZIndex = 30 }, self.gui)
 	self.flash = new("Frame", { BackgroundColor3 = WHITE, BackgroundTransparency = 1, Size = UDim2.fromScale(1, 1), ZIndex = 40 }, self.gui)
-	-- race HUD
 	local race = new("Frame", { AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 140), Size = UDim2.fromOffset(420, 70), BackgroundColor3 = P.Navy, BackgroundTransparency = 0.1, Visible = false }, self.gui)
 	K.corner(race, 18)
 	K.stroke(race, P.Gold, 3)
@@ -689,7 +658,6 @@ function UI:buildOverlays()
 	self.raceSub = K.text(race, { Font = K.body, TextColor3 = Color3.fromHex("BFD4F2"), Size = UDim2.new(1, -20, 0, 20), Position = UDim2.fromOffset(10, 42) })
 	self.race = race
 	self.big = K.text(self.gui, { Font = K.font, TextColor3 = P.Gold, TextStrokeTransparency = 0, TextStrokeColor3 = P.Navy, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.42), Size = UDim2.fromOffset(500, 160), Visible = false, ZIndex = 35 })
-	-- loading and menu
 	local load = new("Frame", { BackgroundColor3 = P.Sky, Position = UDim2.fromOffset(0, -160), Size = UDim2.new(1, 0, 1, 160), ZIndex = 50 }, self.gui)
 	K.gradient(load, Color3.fromHex("8FD3FF"), P.SkyDeep, 90)
 	local logo = K.text(load, { Text = "+1 WINGS", Font = K.font, TextColor3 = WHITE, TextStrokeTransparency = 0, TextStrokeColor3 = P.Navy, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.38), Size = UDim2.fromOffset(640, 150), ZIndex = 51 })
@@ -728,13 +696,11 @@ function UI:toast(text, color)
 		K.tween(s, 0.2, { Scale = 0 })
 		task.delay(0.21, function() t:Destroy() end)
 	end)
-	-- keep at most five
 	local kids = {}
 	for _, c in ipairs(self.toasts:GetChildren()) do if c:IsA("Frame") then table.insert(kids, c) end end
 	if #kids > 5 then kids[1]:Destroy() end
 end
 
--- "+12" floating up from the Wing Power counter; pooled so taps don't create endless labels
 function UI:floatGain(amount, tap)
 	self.pool = self.pool or {}
 	local lbl
@@ -759,7 +725,6 @@ function UI:floatGain(amount, tap)
 	K.tween(self.powerScale, 0.2, { Scale = 1 })
 end
 
--- big centred banner: wing unlocks, rebirths, world unlocks
 function UI:banner(title, sub, color, model, dist)
 	local dim = new("Frame", { BackgroundColor3 = P.Ink, BackgroundTransparency = 0.3, Size = UDim2.fromScale(1, 1), ZIndex = 32 }, self.gui)
 	local rays = new("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.45), Size = UDim2.fromOffset(520, 520), BackgroundColor3 = color, BackgroundTransparency = 0.7, ZIndex = 32 }, dim)
@@ -791,7 +756,6 @@ function UI:banner(title, sub, color, model, dist)
 	end)
 end
 
--- egg hatching: the egg wobbles, cracks with a flash, then the pets pop out one by one
 function UI:hatch(eggId, pets, onReveal)
 	local egg = Util.EggById[eggId]
 	local dim = new("Frame", { BackgroundColor3 = P.Ink, BackgroundTransparency = 0.25, Size = UDim2.fromScale(1, 1), ZIndex = 32 }, self.gui)
@@ -875,7 +839,6 @@ function UI:raceEnd(m)
 	self:banner(m.place == 1 and "VICTORY!" or ("Place " .. m.place), string.format("%.2f s%s   ·   $ %s  ◆ %d", m.time, m.newBest and "  NEW BEST" or "", Util.short(m.coins), m.gems), m.place == 1 and P.Gold or P.Sky)
 end
 
--- per-frame: counters roll toward their values, viewports spin, chips update -------------------------------------
 function UI:animate(dt)
 	local S = self.ctx.state()
 	for _, s in ipairs(spinners) do
@@ -894,7 +857,6 @@ function UI:animate(dt)
 	self.rebirthText.Text = tostring(S.rebirths)
 end
 
--- redraw everything that depends on the state
 function UI:render(S)
 	local wing = Util.WingById[S.equippedWing]
 	self.wingText.Text = wing.name
@@ -915,7 +877,6 @@ function UI:render(S)
 		self.questTitle.Text = q.text
 		self.questFill.Size = UDim2.fromScale(math.clamp(q.progress / q.target, 0, 1), 1)
 	end
-	-- red dots on menu buttons that have something to do
 	local claimable = false
 	for _, qq in ipairs(S.quests) do if qq.progress >= qq.target then claimable = true end end
 	self.badges.quests.Visible = claimable

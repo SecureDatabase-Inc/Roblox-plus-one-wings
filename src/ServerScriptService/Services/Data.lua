@@ -1,5 +1,3 @@
--- +1 Wings: player data. Loads on join (with a session lock), saves every few minutes, on leave and
--- on shutdown, validates everything it reads, and never overwrites good data after a failed load.
 local DataStoreService = game:GetService("DataStoreService")
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
@@ -12,8 +10,8 @@ local Net = require(script.Parent.Net)
 local Data = {}
 Data.VERSION = 1
 Data.profiles = {}
-Data.onLoaded = {} -- callbacks(player, profile)
-Data.snapshot = nil -- set by the game service: function(player, profile) -> table for the client
+Data.onLoaded = {}
+Data.snapshot = nil
 
 local store
 local storeOk = pcall(function()
@@ -44,7 +42,6 @@ local function num(v, default, lo, hi)
 	return v
 end
 
--- keep only what the schema allows, with sane types and ranges
 function Data.validate(raw)
 	local d = Data.defaults()
 	if type(raw) ~= "table" then return d end
@@ -128,7 +125,6 @@ local function encode(profile)
 	for k, v in pairs(profile) do
 		if k ~= "passes" and k:sub(1, 1) ~= "_" then out[k] = v end
 	end
-	-- DataStores need string keys for sparse tables
 	local wings, worlds, best = {}, {}, {}
 	for id in pairs(profile.wings) do wings[tostring(id)] = true end
 	for id in pairs(profile.worlds) do worlds[tostring(id)] = true end
@@ -159,7 +155,7 @@ function Data.load(player)
 					old = type(old) == "table" and old or {}
 					local lock = type(old._lock) == "table" and old._lock or nil
 					if lock and lock.job ~= JOB and os.time() - (tonumber(lock.t) or 0) < 120 and not stolen then
-						return nil -- another server still has this player: try again shortly
+						return nil
 					end
 					old._lock = { job = JOB, t = os.time() }
 					return old
@@ -181,7 +177,7 @@ function Data.load(player)
 			Net.fx(player, "toast", { text = "Your progress could not load. Playing on a fresh save that won't be saved.", color = "E5484D" })
 		end
 	end
-	profile._loaded = loaded -- only loaded profiles are ever written back
+	profile._loaded = loaded
 	return profile
 end
 
@@ -194,7 +190,7 @@ function Data.save(player, release)
 	local ok = retry(function()
 		store:UpdateAsync(key, function(old)
 			if type(old) == "table" and type(old._lock) == "table" and old._lock.job ~= JOB then
-				return nil -- another server took over this player; never overwrite it
+				return nil
 			end
 			return payload
 		end)
@@ -202,7 +198,6 @@ function Data.save(player, release)
 	return ok
 end
 
--- replicate the player's state to them (coalesced to at most 10 times a second)
 local pending = {}
 function Data.changed(player)
 	if pending[player] then return end
@@ -228,8 +223,6 @@ local function onJoin(player)
 	Data.changed(player)
 end
 
--- called once every service has registered its onLoaded hook, so players who joined while the
--- server was still building the map are set up exactly like everyone else
 function Data.start()
 	Players.PlayerAdded:Connect(onJoin)
 	for _, p in ipairs(Players:GetPlayers()) do task.spawn(onJoin, p) end

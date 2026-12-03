@@ -1,6 +1,3 @@
--- A small stand-in for the Roblox engine, so the game scripts can be run and tested with plain Lua 5.1.
--- It models just enough: Vector3/CFrame maths, instances and properties, a fake terrain that checks
--- WriteVoxels arrays, remotes wired straight from client to server, and a task scheduler.
 local M = {}
 
 local function cls(name)
@@ -10,7 +7,6 @@ local function cls(name)
 	return c
 end
 
--- typeof / math / table / string helpers -------------------------------------------------------
 function math.clamp(v, lo, hi)
 	assert(type(v) == "number" and type(lo) == "number" and type(hi) == "number", "math.clamp expects numbers")
 	assert(lo <= hi, "math.clamp: min > max")
@@ -25,7 +21,6 @@ function table.find(t, v)
 	return nil
 end
 
--- Vector3 --------------------------------------------------------------------------------------
 local V = cls("Vector3")
 local function vnew(x, y, z)
 	local v = setmetatable({ X = x or 0, Y = y or 0, Z = z or 0 }, V)
@@ -65,7 +60,6 @@ function V.Lerp(a, b, t) return a + (b - a) * t end
 _G.Vector3 = { new = vnew, zero = vnew(0, 0, 0), one = vnew(1, 1, 1), xAxis = vnew(1, 0, 0), yAxis = vnew(0, 1, 0), zAxis = vnew(0, 0, 1) }
 V._get = vget
 
--- CFrame: position p and rotation columns r (right), u (up), b (back) ----------------------------
 local C = cls("CFrame")
 local function cnew(p, r, u, b)
 	return setmetatable({ p = p, r = r or vnew(1, 0, 0), u = u or vnew(0, 1, 0), b = b or vnew(0, 0, 1) }, C)
@@ -92,7 +86,6 @@ C.__index = function(t, k)
 	error("CFrame has no member " .. tostring(k), 2)
 end
 function C.Inverse(a)
-	-- transpose of the rotation
 	local r = vnew(a.r.X, a.u.X, a.b.X)
 	local u = vnew(a.r.Y, a.u.Y, a.b.Y)
 	local b = vnew(a.r.Z, a.u.Z, a.b.Z)
@@ -106,7 +99,6 @@ local function axisAngle(axis, ang)
 	local a = axis.Unit
 	local c, s, t = math.cos(ang), math.sin(ang), 1 - math.cos(ang)
 	local x, y, z = a.X, a.Y, a.Z
-	-- columns of the rotation matrix
 	return cnew(vnew(0, 0, 0),
 		vnew(t * x * x + c, t * x * y + s * z, t * x * z - s * y),
 		vnew(t * x * y - s * z, t * y * y + c, t * y * z + s * x),
@@ -141,7 +133,6 @@ _G.CFrame = {
 	end,
 }
 
--- Color3, UDim, misc value types ---------------------------------------------------------------
 local Col = cls("Color3")
 local function col(r, g, b) return setmetatable({ R = r or 0, G = g or 0, B = b or 0 }, Col) end
 function Col.Lerp(a, b, t) return col(a.R + (b.R - a.R) * t, a.G + (b.G - a.G) * t, a.B + (b.B - a.B) * t) end
@@ -206,7 +197,6 @@ end
 _G.RaycastParams = params("RaycastParams")
 _G.OverlapParams = params("OverlapParams")
 
--- Enum: any path resolves to a named item -------------------------------------------------------
 local function enumProxy(path)
 	return setmetatable({ __enum = path }, {
 		__index = function(t, k) local p = enumProxy(path .. "." .. k) rawset(t, k, p) return p end,
@@ -226,8 +216,6 @@ function _G.typeof(v)
 end
 function _G.warn(...) print("WARN", ...) end
 
--- Luau lets code yield inside pcall; Lua 5.1 does not, so run the protected call in a coroutine
--- and pass any yields through to the caller (the classic coxpcall trick).
 local rawpcall = pcall
 local function handle(co, ok, ...)
 	if not ok then return false, (...) end
@@ -243,7 +231,6 @@ function _G.pcall(f, ...)
 end
 _ = rawpcall
 
--- signals --------------------------------------------------------------------------------------
 local function signal()
 	local s = { handlers = {} }
 	function s:Connect(f)
@@ -272,7 +259,6 @@ local function signal()
 end
 M.signal = signal
 
--- task scheduler -------------------------------------------------------------------------------
 M.clock = 0
 local sleeping = {}
 local function resume(co, ...)
@@ -296,12 +282,11 @@ _G.task = {
 	wait = function(t)
 		local co, main = coroutine.running()
 		if co == nil or main then return t or 0 end
-		while M.parentOf[co] do co = M.parentOf[co] end -- wake the outermost task (see pcall)
+		while M.parentOf[co] do co = M.parentOf[co] end
 		table.insert(sleeping, { co = co, at = M.clock + (t or 0.03) })
 		return coroutine.yield()
 	end,
 }
--- advance the fake clock, waking coroutines and firing Heartbeat/RenderStepped
 function M.step(dt)
 	M.clock = M.clock + dt
 	local due = {}
@@ -319,7 +304,6 @@ function M.step(dt)
 end
 _G.os.clock = function() return M.clock end
 
--- instances ------------------------------------------------------------------------------------
 local Inst = {}
 M.counts = {}
 local CLASS_IS = {
@@ -357,7 +341,6 @@ Inst.__index = function(o, k)
 		props[k] = s
 		return s
 	end
-	-- child by name
 	for _, c in ipairs(rawget(o, "_children")) do
 		if c.Name == k then return c end
 	end
@@ -385,7 +368,6 @@ Inst.__newindex = function(o, k, v)
 		if k == "Size" then
 			assert(v.X >= 0 and v.Y >= 0 and v.Z >= 0, "negative part size")
 			if o.ClassName == "Part" and rawget(o, "_props").Shape == Enum.PartType.Ball then
-				-- balls are uniform; fine
 			end
 		end
 		if k == "Shape" and v == Enum.PartType.Cylinder then M.counts.Cylinder = (M.counts.Cylinder or 0) + 1 end
@@ -396,7 +378,6 @@ Inst.__newindex = function(o, k, v)
 		end
 		if k == "CFrame" then
 			assert(getmetatable(v) == C, "CFrame must be a CFrame")
-			-- keep rotations orthonormal, as the engine does
 			local r = v.r.Unit
 			local u = (v.u - r * r:Dot(v.u)).Unit
 			v = cnew(v.p, r, u, r:Cross(u))

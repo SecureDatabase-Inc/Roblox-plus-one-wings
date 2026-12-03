@@ -1,13 +1,10 @@
--- +1 Wings: remotes with per-player rate limits and argument checks.
--- Client -> server goes through `Action` (one RemoteEvent, action name + arguments); the server answers
--- with `State` (the player's data snapshot) and `Fx` (effects, toasts, race HUD).
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Players = game:GetService("Players")
 
 local Net = {}
 local handlers = {}
 local limits = {}
-local buckets = {} -- player -> action -> { tokens, last }
+local buckets = {}
 
 local folder = Instance.new("Folder")
 folder.Name = "WingsRemotes"
@@ -25,7 +22,6 @@ query.Name = "Query"
 query.Parent = folder
 folder.Parent = ReplicatedStorage
 
--- register(name, perSecond, burst, fn(player, ...)) ; argument types are checked by fn via Net.check
 function Net.on(name, perSecond, burst, fn)
 	handlers[name] = fn
 	limits[name] = { rate = perSecond, burst = burst or perSecond }
@@ -75,7 +71,6 @@ function Net.state(player, snapshot) state:FireClient(player, snapshot) end
 function Net.fx(player, kind, data) fx:FireClient(player, kind, data) end
 function Net.fxAll(kind, data) fx:FireAllClients(kind, data) end
 
--- argument helpers
 function Net.int(v, lo, hi)
 	if type(v) ~= "number" or v ~= v or v % 1 ~= 0 then return nil end
 	if lo and v < lo or hi and v > hi then return nil end

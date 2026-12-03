@@ -1,12 +1,3 @@
-<#
-.SYNOPSIS
-  Assigns a GitHub user to a set of issues (by default the University of Ghana campus world: epic #16 and #1-#9).
-  GitHub only lets people with access to the repository be assigned; anyone else is reported, not invited.
-
-.EXAMPLE
-  powershell -ExecutionPolicy Bypass -File tools\github\assign.ps1 -User NANAOBENG1234
-  powershell -ExecutionPolicy Bypass -File tools\github\assign.ps1 -User someone -Issues 10,11
-#>
 param(
   [Parameter(Mandatory = $true)][string]$User,
   [int[]]$Issues = @(16, 1, 2, 3, 4, 5, 6, 7, 8, 9),

@@ -11,7 +11,7 @@
    and commit it with your change. CI fails if it is out of date.
 5. **Open a pull request** into `main` with the template filled in, `Closes #<issue>`, labels and the milestone.
 6. **Review and merge.** `main` is protected, so nobody pushes to it directly. A pull request can be merged only when:
-   - it has **one approving review from a teammate** (you can't approve your own), given after your last push;
+   - it has been **reviewed by the maintainer** (@Maxorleans55), who merges it; an approval is welcome but not required, so the maintainer can also merge his own pull requests;
    - every review conversation is **resolved**;
    - the **`ci`** check is green (lint, mock-engine play-through, place file up to date);
    - the branch is **up to date with `main`** (use "Update branch" on the pull request if it isn't).

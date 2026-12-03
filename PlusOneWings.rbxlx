@@ -4,9 +4,7 @@
 <External>nil</External>
 <Item class="Workspace" referent="RBX00000001"><Properties><string name="Name">Workspace</string><bool name="StreamingEnabled">false</bool></Properties></Item>
 <Item class="Lighting" referent="RBX00000002"><Properties><string name="Name">Lighting</string><token name="Technology">4</token></Properties></Item>
-<Item class="ReplicatedStorage" referent="RBX00000009"><Properties><string name="Name">ReplicatedStorage</string></Properties><Item class="Folder" referent="RBX00000008"><Properties><string name="Name">Wings</string></Properties><Item class="ModuleScript" referent="RBX00000003"><Properties><string name="Name">Config</string><ProtectedString name="Source"><![CDATA[-- +1 Wings: every tuning number, item and asset in one place. Shared by server and client.
--- Written in Lua 5.1-compatible Luau so it can be checked outside Roblox.
-local C = {}
+<Item class="ReplicatedStorage" referent="RBX00000009"><Properties><string name="Name">ReplicatedStorage</string></Properties><Item class="Folder" referent="RBX00000008"><Properties><string name="Name">Wings</string></Properties><Item class="ModuleScript" referent="RBX00000003"><Properties><string name="Name">Config</string><ProtectedString name="Source"><![CDATA[local C = {}
 
 local function hex(h) return Color3.fromHex(h) end
 
@@ -16,7 +14,6 @@ C.Palette = {
 	Muted = hex("5E7299"),
 }
 
--- Rarity colours (also used for card borders and unlock banners)
 C.Rarities = {
 	{ name = "Common", color = hex("B8C4D6") }, { name = "Uncommon", color = hex("5BD46B") },
 	{ name = "Rare", color = hex("3FA2FF") }, { name = "Epic", color = hex("A855F7") },
@@ -26,31 +23,26 @@ C.Rarities = {
 C.RarityIndex = {}
 for i, r in ipairs(C.Rarities) do C.RarityIndex[r.name] = i end
 
--- Images published to the game owner's Roblox account with ForgeGUI (approved by moderation).
 C.Images = {
 	wings = "rbxassetid://88674740615730", pets = "rbxassetid://115211929513826", shop = "rbxassetid://99284622478163",
 	upgrades = "rbxassetid://83212497108734", quests = "rbxassetid://91290980101055",
 }
 
--- Background music: licensed APM tracks from Roblox's audio library (found with ForgeGUI's Toolbox search).
 C.Music = {
-	spawn = "rbxassetid://9047876673", -- Happy Adventure
-	valley = "rbxassetid://1842414898", -- Happy-Go-Lively
-	golden = "rbxassetid://1843404009", -- Happy Song
-	frozen = "rbxassetid://9046740461", -- Winter Holidays
-	volcano = "rbxassetid://1845149698", -- Seek & Destroy
-	shadow = "rbxassetid://1840776993", -- Science Mysteries
-	celestial = "rbxassetid://9045934037", -- The Night Sky - Underscore
-	galaxy = "rbxassetid://9046476113", -- Cyber Space
-	race = "rbxassetid://1847683499", -- Running Faster A
+	spawn = "rbxassetid://9047876673",
+	valley = "rbxassetid://1842414898",
+	golden = "rbxassetid://1843404009",
+	frozen = "rbxassetid://9046740461",
+	volcano = "rbxassetid://1845149698",
+	shadow = "rbxassetid://1840776993",
+	celestial = "rbxassetid://9045934037",
+	galaxy = "rbxassetid://9046476113",
+	race = "rbxassetid://1847683499",
 }
 
--- Gameplay ----------------------------------------------------------------------------------------
-C.Train = { cooldown = 0.2, coinsPerPower = 0.2, passiveEvery = 1 } -- tap +1, plus +1 every second
+C.Train = { cooldown = 0.2, coinsPerPower = 0.2, passiveEvery = 1 }
 C.Flight = { baseSpeed = 42, accel = 3.5, verticalSpeed = 32, minWing = 2, maxHeightAbove = 520 }
 
--- Wings: requirement is Wing Power (wp), rebirths, or a daily-streak reward. mult multiplies Wing Power.
--- style picks the look in WingBuilder; colors are { main, tip, glow }.
 C.Wings = {
 	{ id = 1, name = "Starter Wings", rarity = "Common", wp = 0, mult = 1, speed = 0, style = "feather", size = 0.8,
 		colors = { "E9EEF5", "C4CFDF", "FFFFFF" }, desc = "Every legend starts small." },
@@ -86,7 +78,6 @@ C.Wings = {
 		colors = { "FF5C8A", "5BD46B", "3FA2FF" }, rainbow = true, desc = "Game pass exclusive. Every colour at once." },
 }
 
--- Worlds sit far apart along X. pad is the training-pad multiplier there; cost unlocks it with coins.
 C.Worlds = {
 	{ id = 1, key = "spawn", name = "Sky Haven", cost = 0, pad = 1, origin = Vector3.new(0, 120, 0),
 		ground = "6FCF5A", rock = "8B6B4A", accent = "3FB0FF", sky = "8FD3FF", fog = "CDEBFF", music = "spawn" },
@@ -105,9 +96,8 @@ C.Worlds = {
 	{ id = 8, key = "galaxy", name = "Galaxy Dimension", cost = 150000000, pad = 128, origin = Vector3.new(21000, 400, 0),
 		ground = "241A4D", rock = "120C2B", accent = "FF7AE5", sky = "0B0820", fog = "1B1440", music = "galaxy" },
 }
-C.WorldRadius = 420 -- studs: players are kept inside their world's bubble
+C.WorldRadius = 420
 
--- Pets: bonus is added to the multiplier (0.25 = +25%). kind = "power", "coins" or "speed".
 C.Pets = {
 	{ id = 1, name = "Puff Bunny", rarity = "Common", kind = "power", bonus = 0.1, color = "FFFFFF", shape = "bunny" },
 	{ id = 2, name = "Sky Chick", rarity = "Common", kind = "speed", bonus = 0.08, color = "FFE066", shape = "bird" },
@@ -135,7 +125,6 @@ C.Pets = {
 	{ id = 24, name = "Star Whale", rarity = "Divine", kind = "power", bonus = 150.0, color = "2DE2E6", shape = "whale" },
 }
 
--- Eggs: one per world (plus a gem egg). chances add up to 100.
 C.Eggs = {
 	{ id = 1, world = 1, name = "Cloud Egg", cost = 100, currency = "coins", pets = { { 1, 60 }, { 2, 30 }, { 3, 10 } } },
 	{ id = 2, world = 2, name = "Leaf Egg", cost = 1200, currency = "coins", pets = { { 4, 60 }, { 5, 32 }, { 6, 8 } } },
@@ -147,11 +136,10 @@ C.Eggs = {
 	{ id = 8, world = 8, name = "Cosmic Egg", cost = 700000000, currency = "coins", pets = { { 22, 70 }, { 23, 27 }, { 24, 3 } } },
 	{ id = 9, world = 1, name = "Gem Egg", cost = 75, currency = "gems", pets = { { 6, 50 }, { 9, 30 }, { 12, 15 }, { 15, 5 } } },
 }
-C.ShinyChance = 1 / 40 -- shiny pets give 1.5x their bonus
+C.ShinyChance = 1 / 40
 C.PetInventoryMax = 60
 C.PetSlotsBase = 3
 
--- Upgrades bought with coins. cost(level) = base * growth ^ level
 C.Upgrades = {
 	{ key = "power", name = "Wing Power", desc = "+25% Wing Power per level", base = 100, growth = 1.6, max = 50, per = 0.25 },
 	{ key = "training", name = "Training Efficiency", desc = "+1 to every tap per level", base = 200, growth = 1.7, max = 25, per = 1 },
@@ -168,7 +156,6 @@ C.Feathers = { perWorld = 26, respawn = 30, baseCoins = 5, basePower = 3, range 
 C.Race = { rings = 9, lobbyTime = 8, countdown = 3, timeLimit = 120, ringRadius = 16,
 	rewards = { { coins = 3, gems = 5 }, { coins = 2, gems = 3 }, { coins = 1.5, gems = 2 }, { coins = 1, gems = 1 } } }
 
--- Daily rewards: a 7-day cycle. claim every 20 h; miss more than 48 h and the streak restarts.
 C.Daily = {
 	cooldown = 20 * 3600, grace = 48 * 3600,
 	rewards = {
@@ -178,7 +165,6 @@ C.Daily = {
 	},
 }
 
--- Quests: three at a time from this pool, targets grow with each completion.
 C.Quests = {
 	{ key = "power", text = "Earn %s Wing Power", stat = "totalWp", base = 200, growth = 3, coins = 150, gems = 2 },
 	{ key = "feathers", text = "Collect %s feathers", stat = "feathers", base = 10, growth = 1.6, coins = 200, gems = 2 },
@@ -190,14 +176,11 @@ C.Quests = {
 	{ key = "train", text = "Train %s times", stat = "taps", base = 100, growth = 2, coins = 120, gems = 1 },
 }
 
--- Gem boosts (no Robux): a timed 2x Wing Power.
 C.GemShop = {
 	{ key = "boost15", name = "2x Wing Power (15 min)", gems = 30, boost = 900 },
 	{ key = "boost60", name = "2x Wing Power (1 hour)", gems = 100, boost = 3600 },
 }
 
--- Robux items. Create them on the Creator Dashboard and paste the ids here: an item with id 0 is shown
--- as "not on sale yet" and can't be bought, so there are no fake purchase buttons.
 C.GamePasses = {
 	{ key = "vip", name = "VIP", id = 0, desc = "+25% Wing Power, +25% coins and a VIP tag." },
 	{ key = "double_power", name = "Double Wing Power", id = 0, desc = "Every +1 becomes +2, forever." },
@@ -215,8 +198,7 @@ C.Products = {
 C.AutoSave = 90
 return C
 ]]></ProtectedString></Properties></Item>
-<Item class="ModuleScript" referent="RBX00000004"><Properties><string name="Name">PetBuilder</string><ProtectedString name="Source"><![CDATA[-- +1 Wings: chunky little pets built from parts (made on each client, so they cost the server nothing).
-local Util = require(script.Parent.Util)
+<Item class="ModuleScript" referent="RBX00000004"><Properties><string name="Name">PetBuilder</string><ProtectedString name="Source"><![CDATA[local Util = require(script.Parent.Util)
 
 local B = {}
 
@@ -238,7 +220,6 @@ local function part(parent, size, cf, color, material, shape)
 	return p
 end
 
--- Builds the pet at the origin facing -Z; returns a Model whose PrimaryPart is the body.
 function B.build(petId, shiny)
 	local pet = Util.PetById[petId] or Util.PetById[1]
 	local m = Instance.new("Model")
@@ -252,7 +233,6 @@ function B.build(petId, shiny)
 	local body = part(m, Vector3.new(bodySize, bodySize, bodySize), CFrame.new(), c, Enum.Material.SmoothPlastic, (shape == "golem") and block or ball)
 	m.PrimaryPart = body
 	local face = CFrame.new(0, bodySize * 0.12, -bodySize * 0.42)
-	-- eyes and a shine, the same on every pet so they read as a family
 	for _, x in ipairs({ -0.28, 0.28 }) do
 		part(m, Vector3.new(0.32, 0.32, 0.32) * (bodySize / 1.6), face * CFrame.new(x * bodySize / 1.6, 0, 0), Color3.fromHex("10224A"), Enum.Material.SmoothPlastic, ball)
 		part(m, Vector3.new(0.1, 0.1, 0.1), face * CFrame.new(x * bodySize / 1.6 + 0.05, 0.07, -0.14), Color3.new(1, 1, 1), Enum.Material.Neon, ball)
@@ -289,7 +269,6 @@ function B.build(petId, shiny)
 		part(m, Vector3.new(1.2, 0.2, 0.7), CFrame.new(0, 0.2, 1.3) * CFrame.Angles(0.3, 0, 0), dark, nil, nil)
 		body.Material = Enum.Material.Glass
 	end
-	-- every pet has tiny wings (it is a wings game)
 	pair(Vector3.new(0.7, 0.1, 0.45), CFrame.new(bodySize * 0.55, bodySize * 0.25, 0.2) * CFrame.Angles(0, 0.3, -0.5), Color3.new(1, 1, 1), Enum.Material.SmoothPlastic, nil)
 	if shiny then
 		local e = Instance.new("ParticleEmitter")
@@ -308,18 +287,14 @@ end
 
 return B
 ]]></ProtectedString></Properties></Item>
-<Item class="ModuleScript" referent="RBX00000005"><Properties><string name="Name">SoundIds</string><ProtectedString name="Source"><![CDATA[-- Sound asset ids for +1 Wings. assets/sfx/upload_sounds.py rewrites this file after uploading the
--- sounds to your Roblox account (or paste ids here by hand: "rbxassetid://123"). Empty = no sound.
-return {
+<Item class="ModuleScript" referent="RBX00000005"><Properties><string name="Name">SoundIds</string><ProtectedString name="Source"><![CDATA[return {
 	power_gain = "", ui_click = "", wing_flap = "", wind_loop = "", wing_evolve = "", coin = "", ring = "",
 	egg_hatch = "", rebirth = "", victory = "", purchase = "", deny = "", feather = "", notify = "",
 	daily_claim = "", countdown = "", race_go = "", whoosh = "", train_hit = "", land = "", level_up = "",
 	unlock = "", ui_hover = "",
 }
 ]]></ProtectedString></Properties></Item>
-<Item class="ModuleScript" referent="RBX00000006"><Properties><string name="Name">Util</string><ProtectedString name="Source"><![CDATA[-- +1 Wings: shared maths (formatting, multipliers, costs). The server is the authority; the client
--- uses the same functions only to display numbers.
-local Config = require(script.Parent.Config)
+<Item class="ModuleScript" referent="RBX00000006"><Properties><string name="Name">Util</string><ProtectedString name="Source"><![CDATA[local Config = require(script.Parent.Config)
 
 local U = {}
 
@@ -383,7 +358,6 @@ local function petBonus(entry)
 	return p.kind, p.bonus * (entry.shiny and 1.5 or 1)
 end
 
--- equipped pets -> { power = x, coins = y, speed = z } as additive bonuses
 function U.petBonuses(data)
 	local b = { power = 0, coins = 0, speed = 0 }
 	local byUid = {}
@@ -402,7 +376,6 @@ function U.hasPass(data, key)
 	return data.passes and data.passes[key] == true
 end
 
--- Wing Power gained per +1, with every multiplier applied
 function U.powerMultiplier(data, now)
 	local wing = U.WingById[data.equippedWing or 1] or U.WingById[1]
 	local up = (data.upgrades and data.upgrades.power or 0) * U.UpgradeByKey.power.per
@@ -436,7 +409,6 @@ function U.canFly(data)
 	return w ~= nil and w.id >= Config.Flight.minWing
 end
 
--- the wing a player has earned by reaching its requirement (used to auto-unlock)
 function U.wingEarned(w, data)
 	if w.wp then return (data.wp or 0) >= w.wp or (data.bestWp or 0) >= w.wp end
 	if w.rebirths then return (data.rebirths or 0) >= w.rebirths end
@@ -453,10 +425,7 @@ end
 
 return U
 ]]></ProtectedString></Properties></Item>
-<Item class="ModuleScript" referent="RBX00000007"><Properties><string name="Name">WingBuilder</string><ProtectedString name="Source"><![CDATA[-- +1 Wings: builds a pair of wings from parts. Each half hangs off a Motor6D so the client can flap it
--- (Motor6D.Transform, never replicated, so every player animates every wing locally and smoothly).
--- Layout: Root (welded to the back) -> LeftMotor/RightMotor -> LeftHinge/RightHinge -> feathers.
-local Config = require(script.Parent.Config)
+<Item class="ModuleScript" referent="RBX00000007"><Properties><string name="Name">WingBuilder</string><ProtectedString name="Source"><![CDATA[local Config = require(script.Parent.Config)
 local Util = require(script.Parent.Util)
 
 local B = {}
@@ -491,7 +460,6 @@ end
 
 local function col(h) return Color3.fromHex(h) end
 
--- one half; s = -1 for the left wing, +1 for the right. Everything is placed relative to `hinge`.
 local function half(model, hinge, wing, s, stage)
 	local size = wing.size
 	local main, tip, glow = col(wing.colors[1]), col(wing.colors[2]), col(wing.colors[3])
@@ -505,7 +473,6 @@ local function half(model, hinge, wing, s, stage)
 		return p
 	end
 	if style == "bat" then
-		-- finger bones fanning out with membrane panels between them, glowing edges
 		local fingers = 4
 		local prev
 		for i = 1, fingers do
@@ -514,7 +481,6 @@ local function half(model, hinge, wing, s, stage)
 			local dir = CFrame.Angles(0, 0, s * (math.pi / 2 - a))
 			local bone = place("Bone", Vector3.new(0.18 * size, len, 0.18 * size), CFrame.new(s * 0.3 * size, 0, 0) * dir * CFrame.new(0, len / 2, 0), tip, Enum.Material.SmoothPlastic)
 			if prev then
-				-- membrane: a thin panel spanning the gap between two bones
 				local mid = (bone.CFrame.Position + prev.CFrame.Position) / 2
 				local span = (bone.CFrame.Position - prev.CFrame.Position).Magnitude
 				local m = part(model, "Membrane", Vector3.new(span + 0.2, len * 0.9, 0.06), CFrame.lookAt(mid, mid + at.LookVector) , main, Enum.Material.Fabric)
@@ -531,7 +497,7 @@ local function half(model, hinge, wing, s, stage)
 	end
 	for i = 1, count do
 		local t = (i - 1) / math.max(count - 1, 1)
-		local ang = math.rad(70 - t * 115) -- from up-and-out down to down-and-out
+		local ang = math.rad(70 - t * 115)
 		local len = (1.4 + 1.6 * math.sin(math.pi * (0.25 + 0.6 * t))) * size
 		local width = (style == "swift" and 0.32 or 0.46) * size
 		local sweep = style == "swift" and math.rad(24) or 0
@@ -549,12 +515,10 @@ local function half(model, hinge, wing, s, stage)
 		else
 			local mat = (style == "flame") and Enum.Material.Neon or Enum.Material.SmoothPlastic
 			place("Feather", Vector3.new(width, len, 0.12 * size), base * rot * CFrame.new(0, len / 2, 0), color, mat)
-			-- a lighter tip on every feather gives the layered look
 			local tipLen = len * 0.32
 			place("Tip", Vector3.new(width * 0.9, tipLen, 0.13 * size), base * rot * CFrame.new(0, len - tipLen / 2, -0.01), tip:Lerp(glow, 0.4), mat)
 		end
 	end
-	-- a covert row of short feathers near the shoulder
 	for i = 1, 3 do
 		local t = (i - 1) / 2
 		local len = (0.9 + t * 0.3) * size
@@ -563,7 +527,6 @@ local function half(model, hinge, wing, s, stage)
 	end
 end
 
--- Build a wing model in its rest pose at `origin` (a CFrame looking where the character looks).
 function B.build(wingId, origin)
 	local wing = Util.WingById[wingId] or Util.WingById[1]
 	origin = origin or CFrame.new()
@@ -589,7 +552,6 @@ function B.build(wingId, origin)
 		motor.Parent = root
 		half(model, hinge, wing, s, stage)
 	end
-	-- glow for the rarer wings, sparkles for the legendary ones (kept light for performance)
 	local rarity = Config.RarityIndex[wing.rarity]
 	if rarity >= 4 then
 		local light = Instance.new("PointLight")
@@ -625,7 +587,6 @@ function B.build(wingId, origin)
 		fire.Parent = root
 	end
 	if wing.style == "angel" then
-		-- a halo above the head: a ring of short glowing segments
 		local center = origin * CFrame.new(0, 2.75, 0.45)
 		for i = 0, 11 do
 			local a0 = i / 12 * math.pi * 2
@@ -640,8 +601,7 @@ return B
 ]]></ProtectedString></Properties></Item>
 </Item>
 </Item>
-<Item class="ServerScriptService" referent="RBX00000011"><Properties><string name="Name">ServerScriptService</string></Properties><Item class="Script" referent="RBX0000000A"><Properties><string name="Name">Server</string><ProtectedString name="Source"><![CDATA[-- +1 Wings: server entry point. Builds the map, then starts every service.
-local Workspace = game:GetService("Workspace")
+<Item class="ServerScriptService" referent="RBX00000011"><Properties><string name="Name">ServerScriptService</string></Properties><Item class="Script" referent="RBX0000000A"><Properties><string name="Name">Server</string><ProtectedString name="Source"><![CDATA[local Workspace = game:GetService("Workspace")
 
 local Services = script.Parent:WaitForChild("Services")
 local Map = require(Services.Map)
@@ -657,9 +617,7 @@ Data.start()
 Workspace:SetAttribute("WingsReady", true)
 print(string.format("[Wings] ready: %d map parts, %d feathers, %d worlds", Map.partCount or 0, #Map.feathers, #Map.rings))
 ]]></ProtectedString></Properties></Item>
-<Item class="Folder" referent="RBX00000010"><Properties><string name="Name">Services</string></Properties><Item class="ModuleScript" referent="RBX0000000B"><Properties><string name="Name">Data</string><ProtectedString name="Source"><![CDATA[-- +1 Wings: player data. Loads on join (with a session lock), saves every few minutes, on leave and
--- on shutdown, validates everything it reads, and never overwrites good data after a failed load.
-local DataStoreService = game:GetService("DataStoreService")
+<Item class="Folder" referent="RBX00000010"><Properties><string name="Name">Services</string></Properties><Item class="ModuleScript" referent="RBX0000000B"><Properties><string name="Name">Data</string><ProtectedString name="Source"><![CDATA[local DataStoreService = game:GetService("DataStoreService")
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -671,8 +629,8 @@ local Net = require(script.Parent.Net)
 local Data = {}
 Data.VERSION = 1
 Data.profiles = {}
-Data.onLoaded = {} -- callbacks(player, profile)
-Data.snapshot = nil -- set by the game service: function(player, profile) -> table for the client
+Data.onLoaded = {}
+Data.snapshot = nil
 
 local store
 local storeOk = pcall(function()
@@ -703,7 +661,6 @@ local function num(v, default, lo, hi)
 	return v
 end
 
--- keep only what the schema allows, with sane types and ranges
 function Data.validate(raw)
 	local d = Data.defaults()
 	if type(raw) ~= "table" then return d end
@@ -787,7 +744,6 @@ local function encode(profile)
 	for k, v in pairs(profile) do
 		if k ~= "passes" and k:sub(1, 1) ~= "_" then out[k] = v end
 	end
-	-- DataStores need string keys for sparse tables
 	local wings, worlds, best = {}, {}, {}
 	for id in pairs(profile.wings) do wings[tostring(id)] = true end
 	for id in pairs(profile.worlds) do worlds[tostring(id)] = true end
@@ -818,7 +774,7 @@ function Data.load(player)
 					old = type(old) == "table" and old or {}
 					local lock = type(old._lock) == "table" and old._lock or nil
 					if lock and lock.job ~= JOB and os.time() - (tonumber(lock.t) or 0) < 120 and not stolen then
-						return nil -- another server still has this player: try again shortly
+						return nil
 					end
 					old._lock = { job = JOB, t = os.time() }
 					return old
@@ -840,7 +796,7 @@ function Data.load(player)
 			Net.fx(player, "toast", { text = "Your progress could not load. Playing on a fresh save that won't be saved.", color = "E5484D" })
 		end
 	end
-	profile._loaded = loaded -- only loaded profiles are ever written back
+	profile._loaded = loaded
 	return profile
 end
 
@@ -853,7 +809,7 @@ function Data.save(player, release)
 	local ok = retry(function()
 		store:UpdateAsync(key, function(old)
 			if type(old) == "table" and type(old._lock) == "table" and old._lock.job ~= JOB then
-				return nil -- another server took over this player; never overwrite it
+				return nil
 			end
 			return payload
 		end)
@@ -861,7 +817,6 @@ function Data.save(player, release)
 	return ok
 end
 
--- replicate the player's state to them (coalesced to at most 10 times a second)
 local pending = {}
 function Data.changed(player)
 	if pending[player] then return end
@@ -887,8 +842,6 @@ local function onJoin(player)
 	Data.changed(player)
 end
 
--- called once every service has registered its onLoaded hook, so players who joined while the
--- server was still building the map are set up exactly like everyone else
 function Data.start()
 	Players.PlayerAdded:Connect(onJoin)
 	for _, p in ipairs(Players:GetPlayers()) do task.spawn(onJoin, p) end
@@ -922,8 +875,7 @@ end)
 
 return Data
 ]]></ProtectedString></Properties></Item>
-<Item class="ModuleScript" referent="RBX0000000C"><Properties><string name="Name">Game</string><ProtectedString name="Source"><![CDATA[-- +1 Wings: the server-authoritative game rules. Every reward, cost and unlock is decided here.
-local Players = game:GetService("Players")
+<Item class="ModuleScript" referent="RBX0000000C"><Properties><string name="Name">Game</string><ProtectedString name="Source"><![CDATA[local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local MarketplaceService = game:GetService("MarketplaceService")
@@ -939,12 +891,11 @@ local Data = require(script.Parent.Data)
 local Map = require(script.Parent.Map)
 
 local Game = {}
-local live = {} -- player -> runtime state { lastTap, feathers = {id -> t}, lastPos, flying, strikes, padMult }
+local live = {}
 Game.live = live
 Game.now = function() return os.time() end
 
 local function grantCoins(player, d, amount)
-	-- small amounts (0.2 a tap early on) add up instead of rounding away to nothing
 	local l = live[player]
 	local exact = amount * Util.coinMultiplier(d) + (l and l.coinCarry or 0)
 	local whole = math.floor(exact)
@@ -960,7 +911,6 @@ local function addPower(player, d, amount)
 	Game.checkWings(player, d)
 end
 
--- leaderstats shown in the player list
 local function stats(player, d)
 	local ls = player:FindFirstChild("leaderstats")
 	if not ls then
@@ -984,7 +934,6 @@ local function changed(player, d)
 end
 Game.changed = changed
 
--- what the client sees: the data plus everything it needs to show without doing maths
 Data.snapshot = function(player, d)
 	local now = Game.now()
 	local quests = {}
@@ -1010,7 +959,6 @@ Data.snapshot = function(player, d)
 	}
 end
 
--- wings ------------------------------------------------------------------------------------------------
 function Game.checkWings(player, d)
 	local best
 	for _, w in ipairs(Config.Wings) do
@@ -1021,7 +969,6 @@ function Game.checkWings(player, d)
 		end
 	end
 	if best then
-		-- equip the newest wing automatically if it is stronger: the core "my wings evolved" moment
 		local cur = Util.WingById[d.equippedWing]
 		if best.mult > cur.mult then
 			d.equippedWing = best.id
@@ -1049,7 +996,6 @@ function Game.attachWings(player)
 	player:SetAttribute("Wing", d.equippedWing)
 end
 
--- training: tap for +1, and +1 every second for everyone ---------------------------------------------------
 local function powerGain(player, d, base)
 	local l = live[player]
 	local pad = l and l.padMult or 1
@@ -1074,7 +1020,6 @@ function Game.train(player)
 end
 Net.on("Train", 8, 8, function(player) Game.train(player) end)
 
--- equip, upgrades, worlds, rebirth --------------------------------------------------------------------------
 Net.on("EquipWing", 3, 5, function(player, id)
 	local d = Data.get(player)
 	id = Net.int(id, 1, 100)
@@ -1150,7 +1095,6 @@ Net.on("Rebirth", 0.5, 1, function(player)
 		Net.fx(player, "deny", { text = "You need " .. Util.short(cost) .. " Wing Power to rebirth" })
 		return
 	end
-	-- you lose: Wing Power and coins. You keep: wings, pets, worlds, upgrades, gems.
 	d.rebirths = d.rebirths + 1
 	d.stats.rebirths = d.rebirths
 	d.wp = 0
@@ -1161,7 +1105,6 @@ Net.on("Rebirth", 0.5, 1, function(player)
 	changed(player, d)
 end)
 
--- pets and eggs ---------------------------------------------------------------------------------------------
 local function rollPet(egg)
 	local total = 0
 	for _, e in ipairs(egg.pets) do total = total + e[2] end
@@ -1206,7 +1149,6 @@ Net.on("Hatch", 1.5, 3, function(player, eggId, count)
 		table.insert(d.pets, pet)
 		table.insert(results, pet)
 		d.stats.hatched = d.stats.hatched + 1
-		-- fill a free slot with the new pet automatically
 		if #d.equippedPets < Util.petSlots(d) then table.insert(d.equippedPets, pet.uid) end
 	end
 	Game.replicatePets(player, d)
@@ -1279,7 +1221,6 @@ Net.on("DeletePet", 6, 10, function(player, uid)
 	changed(player, d)
 end)
 
--- quests ----------------------------------------------------------------------------------------------------
 function Game.questDef(key)
 	for _, q in ipairs(Config.Quests) do
 		if q.key == key then return q end
@@ -1321,13 +1262,12 @@ Net.on("ClaimQuest", 3, 4, function(player, index)
 	changed(player, d)
 end)
 
--- daily rewards ------------------------------------------------------------------------------------------------
 Net.on("ClaimDaily", 1, 2, function(player)
 	local d = Data.get(player)
 	if not d then return end
 	local now = Game.now()
 	if d.daily.last > 0 and now - d.daily.last < Config.Daily.cooldown then return end
-	if d.daily.last > 0 and now - d.daily.last > Config.Daily.grace then d.daily.day = 0 end -- streak lost
+	if d.daily.last > 0 and now - d.daily.last > Config.Daily.grace then d.daily.day = 0 end
 	local day = d.daily.day % 7 + 1
 	local r = Config.Daily.rewards[day]
 	local scale = 1 + d.rebirths
@@ -1345,7 +1285,6 @@ Net.on("ClaimDaily", 1, 2, function(player)
 	changed(player, d)
 end)
 
--- gem shop, settings, tutorial -------------------------------------------------------------------------------
 Net.on("GemShop", 1, 2, function(player, key)
 	local d = Data.get(player)
 	key = Net.str(key, 16)
@@ -1382,7 +1321,6 @@ Net.on("Tutorial", 2, 4, function(player, step)
 	end
 end)
 
--- flight: the client flies, the server checks ------------------------------------------------------------------
 Net.on("Fly", 2, 4, function(player, on)
 	local d = Data.get(player)
 	local l = live[player]
@@ -1398,7 +1336,6 @@ Net.on("Fly", 2, 4, function(player, on)
 	changed(player, d)
 end)
 
--- Robux: game passes and developer products (only items with a real id are ever offered) ----------------------
 local receipts
 pcall(function() receipts = DataStoreService:GetDataStore("WingsReceipts_v1") end)
 
@@ -1449,7 +1386,6 @@ MarketplaceService.ProcessReceipt = function(info)
 		if p.id ~= 0 and p.id == info.ProductId then prod = p end
 	end
 	if not prod then return Enum.ProductPurchaseDecision.NotProcessedYet end
-	-- grant exactly once per purchase id, even across servers
 	local key = tostring(info.PlayerId) .. "_" .. tostring(info.PurchaseId)
 	local first = true
 	if receipts then
@@ -1474,7 +1410,6 @@ MarketplaceService.ProcessReceipt = function(info)
 	return Enum.ProductPurchaseDecision.PurchaseGranted
 end
 
--- per-player loop: passive +1, pads, feathers, flight checks, world bounds ------------------------------------------
 local function setupCharacter(player, char)
 	local d = Data.get(player)
 	if not d then return end
@@ -1521,7 +1456,6 @@ Game.step = function(dt)
 		if d and root then
 			local pos = root.Position
 			local w = Util.WorldById[d.world]
-			-- keep players inside their world's bubble (and out of locked worlds)
 			if not inWorld(pos, w) and now - (l.teleportedAt or 0) > 2 then
 				l.lastPos = nil
 				l.safePos = nil
@@ -1531,7 +1465,6 @@ Game.step = function(dt)
 				Net.fx(player, "flight", { on = false })
 				pos = root.Position
 			end
-			-- flying: speed check against what the player's wings allow, distance for quests
 			if l.lastPos and now - (l.teleportedAt or 0) > 1 then
 				local delta = pos - l.lastPos
 				local flat = Vector3.new(delta.X, 0, delta.Z).Magnitude
@@ -1539,7 +1472,6 @@ Game.step = function(dt)
 				if flat > allowed and flat > 6 then
 					l.strikes = l.strikes + 1
 					if l.strikes >= 3 then
-						-- back to the last position that passed the check
 						l.strikes = 0
 						local back = l.safePos or l.lastPos
 						char:PivotTo(CFrame.new(back))
@@ -1552,7 +1484,6 @@ Game.step = function(dt)
 				end
 			end
 			l.lastPos = pos
-			-- training pad underfoot multiplies everything
 			local pad = 1
 			for _, p in ipairs(Map.pads) do
 				if p.world == d.world and (Vector3.new(pos.X - p.pos.X, 0, pos.Z - p.pos.Z)).Magnitude < p.radius and math.abs(pos.Y - p.pos.Y) < 8 then
@@ -1613,7 +1544,6 @@ end
 
 RunService.Heartbeat:Connect(function(dt) Game.step(dt) end)
 
--- the client asks for the leaderboards when it opens the panel
 Net.answer("Leaderboards", function() return Game.boards end)
 Net.answer("State", function(player)
 	local d = Data.get(player)
@@ -1622,10 +1552,7 @@ end)
 
 return Game
 ]]></ProtectedString></Properties></Item>
-<Item class="ModuleScript" referent="RBX0000000D"><Properties><string name="Name">Map</string><ProtectedString name="Source"><![CDATA[-- +1 Wings: builds the eight sky worlds from parts. Each world is a big floating island with satellite
--- islands at different heights, clouds, a landmark, a training pad, feathers, an egg, a race course and
--- a portal home. Sky Haven (the spawn) also has the leaderboards, wing gallery, shop and stations.
-local ReplicatedStorage = game:GetService("ReplicatedStorage")
+<Item class="ModuleScript" referent="RBX0000000D"><Properties><string name="Name">Map</string><ProtectedString name="Source"><![CDATA[local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Workspace = game:GetService("Workspace")
 
 local Config = require(ReplicatedStorage:WaitForChild("Wings").Config)
@@ -1699,7 +1626,6 @@ local function label(parent, pos, text, color, size, maxDist)
 end
 Map.label = label
 
--- a floating island: grassy top, crumbling rock underside, a rim of darker grass
 local function island(parent, center, radius, w)
 	local top = vcyl(parent, center - Vector3.new(0, 4, 0), radius, 4, w.ground, w.key == "frozen" and M.Snow or (w.key == "galaxy" and M.Glass or M.Grass))
 	top:SetAttribute("Ground", true)
@@ -1709,7 +1635,6 @@ local function island(parent, center, radius, w)
 		local r = radius * (1 - i * 0.2)
 		vcyl(parent, center - Vector3.new(0, 4 + depth * i / 4, 0), r, depth / 4 + 0.5, w.rock, w.key == "volcano" and M.Basalt or M.Rock, false)
 	end
-	-- a few hanging rocks
 	for _ = 1, 5 do
 		local a = rnd(0, math.pi * 2)
 		local rr = rnd(0.2, 0.55) * radius
@@ -1756,7 +1681,6 @@ local function tree(parent, base, w, s)
 	end
 end
 
--- a ring of short neon segments, standing up and facing `look`
 local function ring(parent, center, look, radius, color, thickness)
 	local cf = CFrame.lookAt(center, center + look)
 	for i = 0, 17 do
@@ -1770,7 +1694,6 @@ local function landmark(parent, w, o)
 	local k = w.key
 	local at = o + Vector3.new(0, 0, -70)
 	if k == "spawn" then
-		-- the great feather tower
 		vcyl(parent, at, 8, 30, "F4FAFF", M.Marble)
 		vcyl(parent, at + Vector3.new(0, 30, 0), 10, 2, "3FB0FF", M.SmoothPlastic)
 		for i = 0, 7 do
@@ -1780,7 +1703,7 @@ local function landmark(parent, w, o)
 		part(parent, Vector3.new(4, 4, 4), at + Vector3.new(0, 50, 0), "F2B51D", M.Neon, "Ball", false)
 	elseif k == "valley" then
 		for i = 0, 2 do vcyl(parent, at + Vector3.new(i * 14 - 14, 0, 0), 5 - i, 14 + i * 6, "3E9E46", M.Grass) end
-		part(parent, Vector3.new(14, 40, 4), at + Vector3.new(30, 20, 10), "BFE3FF", M.Glass, nil, false).Transparency = 0.4 -- waterfall
+		part(parent, Vector3.new(14, 40, 4), at + Vector3.new(30, 20, 10), "BFE3FF", M.Glass, nil, false).Transparency = 0.4
 	elseif k == "golden" then
 		for _, x in ipairs({ -18, 18 }) do
 			vcyl(parent, at + Vector3.new(x, 0, 0), 6, 34, "F2C94C", M.Foil)
@@ -1846,7 +1769,6 @@ local function buildWorld(root, w)
 	local o = w.origin
 	local f = folder(w.key, root)
 	island(f, o, 110, w)
-	-- satellites at different heights, some reachable by jumping, the high ones by flying
 	local sats = {}
 	for i = 1, 6 do
 		local a = i / 6 * math.pi * 2 + rnd(-0.2, 0.2)
@@ -1856,7 +1778,6 @@ local function buildWorld(root, w)
 		table.insert(sats, c)
 		for _ = 1, 2 do tree(f, c + Vector3.new(rnd(-12, 12), 0, rnd(-12, 12)), w, rnd(0.7, 1.1)) end
 	end
-	-- stepping stones from the main island to the first two satellites
 	for k = 1, 2 do
 		for i = 1, 7 do
 			local t = i / 8
@@ -1865,7 +1786,6 @@ local function buildWorld(root, w)
 			st:SetAttribute("Ground", true)
 		end
 	end
-	-- trees and rocks on the main island, kept away from the middle and the stations
 	for _ = 1, 26 do
 		local a, r = rnd(0, math.pi * 2), rnd(45, 102)
 		tree(f, o + Vector3.new(math.cos(a) * r, 0, math.sin(a) * r), w, rnd(0.8, 1.3))
@@ -1875,7 +1795,6 @@ local function buildWorld(root, w)
 		cloud(f, o + Vector3.new(math.cos(a) * r, rnd(-70, 60), math.sin(a) * r), rnd(6, 14), w.key == "shadow" and "6B5BA8" or (w.key == "volcano" and "6B5A55" or (w.key == "galaxy" and "3B2E7A" or "FFFFFF")))
 	end
 	landmark(f, w, o)
-	-- training pad
 	local pad = vcyl(f, o + Vector3.new(30, 0, 25), 12, 1, w.accent, M.Neon)
 	pad.Transparency = 0.2
 	pad:SetAttribute("Pad", w.pad)
@@ -1883,7 +1802,6 @@ local function buildWorld(root, w)
 	ring(f, o + Vector3.new(30, 1.2, 25), Vector3.new(0, 1, 0), 12.5, "FFFFFF", 0.6)
 	label(f, o + Vector3.new(30, 10, 25), "Training Pad  x" .. w.pad, "FFFFFF", 14)
 	table.insert(Map.pads, { world = w.id, pos = o + Vector3.new(30, 0, 25), radius = 12.5, mult = w.pad })
-	-- the world's egg
 	for _, e in ipairs(Config.Eggs) do
 		if e.world == w.id then
 			local idx = #Map.eggs
@@ -1897,7 +1815,6 @@ local function buildWorld(root, w)
 			_ = idx
 		end
 	end
-	-- feathers: on the island, on the satellites, up high and tucked under the islands
 	local spots = {}
 	for _ = 1, 10 do
 		local a, r = rnd(0, math.pi * 2), rnd(20, 100)
@@ -1905,15 +1822,14 @@ local function buildWorld(root, w)
 	end
 	for _, c in ipairs(sats) do
 		table.insert(spots, c + Vector3.new(rnd(-8, 8), 0, rnd(-8, 8)))
-		table.insert(spots, c + Vector3.new(0, 30, 0)) -- a high one above each satellite
+		table.insert(spots, c + Vector3.new(0, 30, 0))
 	end
 	for i = 1, Config.Feathers.perWorld - #spots do
 		local a = i * 1.3
-		table.insert(spots, o + Vector3.new(math.cos(a) * 60, -60 - i * 6, math.sin(a) * 60)) -- hidden below
+		table.insert(spots, o + Vector3.new(math.cos(a) * 60, -60 - i * 6, math.sin(a) * 60))
 	end
 	local ff = folder("Feathers", f)
 	for i = 1, Config.Feathers.perWorld do featherSpot(ff, w, spots[i]) end
-	-- race: start gate and a ring course looping round the satellites
 	local start = o + Vector3.new(0, 0, 80)
 	part(f, Vector3.new(2, 18, 2), start + Vector3.new(-10, 9, 0), w.accent, M.Neon)
 	part(f, Vector3.new(2, 18, 2), start + Vector3.new(10, 9, 0), w.accent, M.Neon)
@@ -1938,7 +1854,6 @@ local function buildWorld(root, w)
 		label(rf, p + Vector3.new(0, Config.Race.ringRadius + 6, 0), tostring(i), "FFFFFF", 8, 400)
 	end
 	Map.rings[w.id] = rings
-	-- portal: home from every world, and the eight world portals at the spawn
 	if w.id ~= 1 then
 		local pp = o + Vector3.new(0, 0, 60)
 		ring(f, pp + Vector3.new(0, 9, 0), Vector3.new(0, 0, 1), 8, "3FB0FF", 1)
@@ -1998,7 +1913,6 @@ local function buildSpawnExtras(f, w)
 	station(f, "rebirth", o + Vector3.new(-60, 0, -10), "Rebirth Altar", "A855F7")
 	station(f, "daily", o + Vector3.new(-60, 0, 15), "Daily Rewards", "F2B51D")
 	station(f, "worlds", o + Vector3.new(0, 0, 100), "World Portals", "3FB0FF")
-	-- wing gallery: every wing on a pedestal, with its name and how to get it
 	local gal = folder("WingGallery", f)
 	for i, wing in ipairs(Config.Wings) do
 		local a = math.rad(200 + (i - 1) * (140 / (#Config.Wings - 1)))
@@ -2012,7 +1926,6 @@ local function buildSpawnExtras(f, w)
 		model.Parent = gal
 		label(gal, p + Vector3.new(0, 13 + wing.size * 2, 0), wing.name, Util.rarityColor(wing.rarity):ToHex(), 12, 120)
 	end
-	-- portals to every world
 	for i = 2, #Config.Worlds do
 		local wd = Config.Worlds[i]
 		local a = (i - 2) / (#Config.Worlds - 1) * math.pi - math.pi
@@ -2054,16 +1967,13 @@ end
 
 return Map
 ]]></ProtectedString></Properties></Item>
-<Item class="ModuleScript" referent="RBX0000000E"><Properties><string name="Name">Net</string><ProtectedString name="Source"><![CDATA[-- +1 Wings: remotes with per-player rate limits and argument checks.
--- Client -> server goes through `Action` (one RemoteEvent, action name + arguments); the server answers
--- with `State` (the player's data snapshot) and `Fx` (effects, toasts, race HUD).
-local ReplicatedStorage = game:GetService("ReplicatedStorage")
+<Item class="ModuleScript" referent="RBX0000000E"><Properties><string name="Name">Net</string><ProtectedString name="Source"><![CDATA[local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Players = game:GetService("Players")
 
 local Net = {}
 local handlers = {}
 local limits = {}
-local buckets = {} -- player -> action -> { tokens, last }
+local buckets = {}
 
 local folder = Instance.new("Folder")
 folder.Name = "WingsRemotes"
@@ -2081,7 +1991,6 @@ query.Name = "Query"
 query.Parent = folder
 folder.Parent = ReplicatedStorage
 
--- register(name, perSecond, burst, fn(player, ...)) ; argument types are checked by fn via Net.check
 function Net.on(name, perSecond, burst, fn)
 	handlers[name] = fn
 	limits[name] = { rate = perSecond, burst = burst or perSecond }
@@ -2131,7 +2040,6 @@ function Net.state(player, snapshot) state:FireClient(player, snapshot) end
 function Net.fx(player, kind, data) fx:FireClient(player, kind, data) end
 function Net.fxAll(kind, data) fx:FireAllClients(kind, data) end
 
--- argument helpers
 function Net.int(v, lo, hi)
 	if type(v) ~= "number" or v ~= v or v % 1 ~= 0 then return nil end
 	if lo and v < lo or hi and v > hi then return nil end
@@ -2145,10 +2053,7 @@ end
 Players.PlayerRemoving:Connect(function(p) buckets[p] = nil end)
 return Net
 ]]></ProtectedString></Properties></Item>
-<Item class="ModuleScript" referent="RBX0000000F"><Properties><string name="Name">Race</string><ProtectedString name="Source"><![CDATA[-- +1 Wings: multiplayer flying races and the leaderboards.
--- Stand on a world's race gate to join; after a short lobby everyone in it gets a countdown, then flies
--- through the rings in order. The server tracks every ring, the positions and the finish times.
-local Players = game:GetService("Players")
+<Item class="ModuleScript" referent="RBX0000000F"><Properties><string name="Name">Race</string><ProtectedString name="Source"><![CDATA[local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local DataStoreService = game:GetService("DataStoreService")
 local RunService = game:GetService("RunService")
@@ -2160,10 +2065,9 @@ local Data = require(script.Parent.Data)
 local Map = require(script.Parent.Map)
 local Game = require(script.Parent.Game)
 
-local Race = { sessions = {} } -- world -> { state, players = { [player] = { ring, finished, time } }, t0 }
+local Race = { sessions = {} }
 
 local function hud(session, extra)
-	-- positions: more rings first, then closer to the next ring
 	local list = {}
 	local rings = Map.rings[session.world]
 	for player, r in pairs(session.players) do
@@ -2290,7 +2194,6 @@ end
 Net.on("LeaveRace", 1, 2, Race.leave)
 Players.PlayerRemoving:Connect(Race.leave)
 
--- gates: standing on one joins its race; rings: checked every frame for racers
 RunService.Heartbeat:Connect(function()
 	for player, l in pairs(Game.live) do
 		local d = Data.get(player)
@@ -2333,7 +2236,6 @@ RunService.Heartbeat:Connect(function()
 	end
 end)
 
--- leaderboards ------------------------------------------------------------------------------------------------
 local stores = {}
 pcall(function()
 	stores.power = DataStoreService:GetOrderedDataStore("WingsTotalPower_v1")
@@ -2374,7 +2276,6 @@ local function readBoard(key, ascending, fmt)
 end
 
 local function refreshBoards()
-	-- write everyone's current values, then read the top 10s
 	for player in pairs(Game.live) do
 		local d = Data.get(player)
 		if d and player.UserId > 0 then
@@ -2389,7 +2290,6 @@ local function refreshBoards()
 		rebirths = readBoard("rebirths", false, function(v) return tostring(v) end),
 		race = readBoard("race", true, function(v) return string.format("%.2f s", v / 100) end),
 	}
-	-- the boards in Sky Haven
 	local map = workspace:FindFirstChild("Map")
 	if map then
 		for _, b in ipairs(map:GetDescendants()) do
@@ -2416,9 +2316,7 @@ return Race
 ]]></ProtectedString></Properties></Item>
 </Item>
 </Item>
-<Item class="StarterPlayer" referent="RBX00000019"><Properties><string name="Name">StarterPlayer</string></Properties><Item class="StarterPlayerScripts" referent="RBX00000018"><Properties><string name="Name">StarterPlayerScripts</string></Properties><Item class="LocalScript" referent="RBX00000012"><Properties><string name="Name">Client</string><ProtectedString name="Source"><![CDATA[-- +1 Wings: the client. Wires the server's state and effects to the UI, flight and visuals, handles input,
--- and opens shops, eggs and portals when you walk up to them.
-local Players = game:GetService("Players")
+<Item class="StarterPlayer" referent="RBX00000019"><Properties><string name="Name">StarterPlayer</string></Properties><Item class="StarterPlayerScripts" referent="RBX00000018"><Properties><string name="Name">StarterPlayerScripts</string></Properties><Item class="LocalScript" referent="RBX00000012"><Properties><string name="Name">Client</string><ProtectedString name="Source"><![CDATA[local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local UserInputService = game:GetService("UserInputService")
 local RunService = game:GetService("RunService")
@@ -2440,8 +2338,6 @@ local remotes = ReplicatedStorage:WaitForChild("WingsRemotes")
 local Action, StateEvent, FxEvent, Query = remotes.Action, remotes.State, remotes.Fx, remotes.Query
 
 pcall(function() StarterGui:SetCoreGuiEnabled(Enum.CoreGuiType.PlayerList, false) end)
--- ask for the chat window in the bottom-right corner (not every chat version honours it; the menu also sits
--- below the chat area so its buttons are never covered)
 task.spawn(function()
 	local TextChatService = game:GetService("TextChatService")
 	local window = TextChatService:WaitForChild("ChatWindowConfiguration", 10)
@@ -2453,7 +2349,7 @@ task.spawn(function()
 	end
 end)
 
-local S -- the latest snapshot from the server
+local S
 local function send(name, ...) Action:FireServer(name, ...) end
 Flight.send = send
 
@@ -2498,13 +2394,11 @@ Flight.onChange(function(on)
 end)
 Flight.onLand = function() Visuals.play("land") end
 
--- touch arrows while flying
 ui.upBtn.face.MouseButton1Down:Connect(function() Flight.touchVertical = 1 end)
 ui.upBtn.face.MouseButton1Up:Connect(function() Flight.touchVertical = 0 end)
 ui.downBtn.face.MouseButton1Down:Connect(function() Flight.touchVertical = -1 end)
 ui.downBtn.face.MouseButton1Up:Connect(function() Flight.touchVertical = 0 end)
 
--- input: E / gamepad X to train (hold to keep training), F / gamepad Y to fly, gamepad Back closes panels
 local trainHeld = false
 ContextActionService:BindAction("WingsTrain", function(_, state)
 	trainHeld = state == Enum.UserInputState.Begin
@@ -2519,13 +2413,11 @@ UserInputService.InputBegan:Connect(function(input, processed)
 	if processed then return end
 	if input.KeyCode == Enum.KeyCode.ButtonSelect then ui:close() end
 end)
--- holding the on-screen TRAIN button keeps training too
 local buttonHeld = false
 ui.trainBtn.face.MouseButton1Down:Connect(function() buttonHeld = true end)
 ui.trainBtn.face.MouseButton1Up:Connect(function() buttonHeld = false end)
 ui.trainBtn.face.MouseLeave:Connect(function() buttonHeld = false end)
 
--- state from the server -----------------------------------------------------------------------------------------
 local lastWorld, lastSettings
 local function onState(snapshot)
 	if type(snapshot) ~= "table" then return end
@@ -2545,13 +2437,11 @@ local function onState(snapshot)
 	end
 	ui:render(S)
 	ui:tutorial(S.tutorial, S)
-	-- tutorial steps the client can see happen
 	if S.tutorial == 1 and S.canFly then send("Tutorial", 2) end
 	if not S.canFly and Flight.flying then Flight.stop(true) end
 end
 StateEvent.OnClientEvent:Connect(onState)
 
--- effects from the server ------------------------------------------------------------------------------------------
 local P = Config.Palette
 local fx = {}
 function fx.gain(m)
@@ -2624,7 +2514,6 @@ function fx.race(m)
 		if S and S.canFly and not Flight.flying then Flight.start() end
 	end
 	if m.state == "lobby" and not ui.raceLobbyTick then
-		-- tick the lobby countdown locally between server updates
 		local endsAt = os.clock() + (m.timeLeft or 0)
 		ui.raceLobbyTick = RunService.Heartbeat:Connect(function()
 			local left = endsAt - os.clock()
@@ -2636,7 +2525,6 @@ function fx.race(m)
 			end
 		end)
 	end
-	-- a glowing marker on the next ring
 	if (m.nextPos and m.state == "racing") or m.count then
 		if not raceMarker then raceMarker = Visuals.ringMarker() end
 		if m.nextPos then raceMarker.move(m.nextPos) end
@@ -2660,7 +2548,6 @@ FxEvent.OnClientEvent:Connect(function(kind, m)
 	end
 end)
 
--- walking up to things: stations open their menu, eggs open the hatch window, portals teleport ------------------------
 local spots = {}
 local function indexSpots()
 	spots = {}
@@ -2702,7 +2589,6 @@ local function checkSpots()
 	end
 end
 
--- startup: loading screen until the world exists and the save has loaded, then the menu --------------------------------
 task.spawn(function()
 	ui:setLoading("Building the sky islands...")
 	while not Workspace:GetAttribute("WingsReady") do task.wait(0.2) end
@@ -2735,10 +2621,7 @@ task.spawn(function()
 	end)
 end)
 ]]></ProtectedString></Properties></Item>
-<Item class="Folder" referent="RBX00000017"><Properties><string name="Name">Controllers</string></Properties><Item class="ModuleScript" referent="RBX00000013"><Properties><string name="Name">Flight</string><ProtectedString name="Source"><![CDATA[-- +1 Wings: flying. Works the same on keyboard, gamepad and touch because it steers with Humanoid.MoveDirection
--- (which every Roblox control scheme already drives) and adds up/down from Space/Q, A/B or the on-screen arrows.
--- The client moves the character (it owns its physics); the server checks the speed against the player's wings.
-local Players = game:GetService("Players")
+<Item class="Folder" referent="RBX00000017"><Properties><string name="Name">Controllers</string></Properties><Item class="ModuleScript" referent="RBX00000013"><Properties><string name="Name">Flight</string><ProtectedString name="Source"><![CDATA[local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local UserInputService = game:GetService("UserInputService")
@@ -2797,7 +2680,7 @@ function Flight.start()
 	mover.RelativeTo = Enum.ActuatorRelativeTo.World
 	mover.VelocityConstraintMode = Enum.VelocityConstraintMode.Vector
 	mover.MaxForce = 1e6
-	velocity = root.AssemblyLinearVelocity + Vector3.new(0, 18, 0) -- a little hop into the air
+	velocity = root.AssemblyLinearVelocity + Vector3.new(0, 18, 0)
 	mover.VectorVelocity = velocity
 	mover.Parent = root
 	aligner = Instance.new("AlignOrientation")
@@ -2808,7 +2691,6 @@ function Flight.start()
 	aligner.CFrame = root.CFrame.Rotation
 	aligner.Parent = root
 	hum.PlatformStand = true
-	-- stop the walk/idle animations so the flying pose (Visuals) takes over cleanly
 	local animator = hum:FindFirstChildOfClass("Animator")
 	if animator then
 		for _, t in ipairs(animator:GetPlayingAnimationTracks()) do t:Stop(0.2) end
@@ -2825,7 +2707,6 @@ function Flight.toggle(canFly)
 	end
 end
 
--- up/down from keys, gamepad buttons and the touch arrows
 local held = {}
 local UP = { [Enum.KeyCode.Space] = true, [Enum.KeyCode.ButtonA] = true }
 local DOWN = { [Enum.KeyCode.Q] = true, [Enum.KeyCode.LeftControl] = true, [Enum.KeyCode.ButtonB] = true }
@@ -2862,7 +2743,6 @@ function Flight.update(dt, S)
 	local flat = Vector3.new(look.X, 0, look.Z)
 	flat = flat.Magnitude > 1e-3 and flat.Unit or Vector3.new(0, 0, -1)
 	local up = verticalInput()
-	-- moving forward follows the camera's pitch, so you can dive and climb just by looking
 	local forward = move:Dot(flat)
 	local dir = move + Vector3.new(0, look.Y * math.max(forward, 0) + up, 0)
 	local speed = (S and S.speed) or F.baseSpeed
@@ -2872,9 +2752,8 @@ function Flight.update(dt, S)
 		local horiz = Vector3.new(dir.X, 0, dir.Z)
 		target = horiz * speed + Vector3.new(0, math.clamp(dir.Y, -1, 1) * math.max(F.verticalSpeed, speed * 0.7), 0)
 	else
-		target = Vector3.new(0, math.sin(os.clock() * 2) * 1.2, 0) -- hover with a gentle bob
+		target = Vector3.new(0, math.sin(os.clock() * 2) * 1.2, 0)
 	end
-	-- stay inside the world's height limit
 	local w = S and Util.WorldById[S.world]
 	if w then
 		local ceiling = w.origin.Y + F.maxHeightAbove - 12
@@ -2882,13 +2761,11 @@ function Flight.update(dt, S)
 	end
 	velocity = velocity:Lerp(target, 1 - math.exp(-dt * F.accel))
 	mover.VectorVelocity = velocity
-	-- face where you're going; lean into speed, bank into turns
 	local h = Vector3.new(velocity.X, 0, velocity.Z)
 	local facing = h.Magnitude > 2 and h.Unit or flat
 	local lean = -math.clamp(h.Magnitude / speed, 0, 1) * 1.05
 	local turn = facing:Cross(flat).Y
 	aligner.CFrame = CFrame.lookAt(Vector3.zero, facing) * CFrame.Angles(lean, 0, math.clamp(turn * 0.8, -0.6, 0.6))
-	-- land when descending onto the ground
 	if up < 0 or velocity.Y < -8 then
 		landRay.FilterDescendantsInstances = { char }
 		local hit = Workspace:Raycast(root.Position, Vector3.new(0, -4.5, 0), landRay)
@@ -2912,8 +2789,7 @@ function Flight.velocity() return velocity end
 
 return Flight
 ]]></ProtectedString></Properties></Item>
-<Item class="ModuleScript" referent="RBX00000014"><Properties><string name="Name">Kit</string><ProtectedString name="Source"><![CDATA[-- +1 Wings UI kit: rounded, outlined, gradient "simulator" widgets with hover/press motion.
-local TweenService = game:GetService("TweenService")
+<Item class="ModuleScript" referent="RBX00000014"><Properties><string name="Name">Kit</string><ProtectedString name="Source"><![CDATA[local TweenService = game:GetService("TweenService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Config = require(ReplicatedStorage:WaitForChild("Wings").Config)
 local P = Config.Palette
@@ -2921,7 +2797,7 @@ local P = Config.Palette
 local K = {}
 K.font = Enum.Font.FredokaOne
 K.body = Enum.Font.GothamBold
-K.onClick = nil -- set by the client to play the click sound
+K.onClick = nil
 
 function K.new(className, props, parent)
 	local o = Instance.new(className)
@@ -2949,10 +2825,6 @@ function K.text(parent, props)
 	return t
 end
 
--- a chunky button: coloured gradient face, navy outline, darker "base" under it for depth
--- Fires fn when a button is clicked (mouse, touch or gamepad). It acts on release, once the press is over, so a
--- button that hides itself or its panel never leaves Roblox holding a "pressed" button that eats the next click.
--- (Panels are also built so no button is ever nested inside another button: see UI:panel.)
 function K.press(btn, fn)
 	btn.Activated:Connect(fn)
 end
@@ -2992,7 +2864,6 @@ function K.button(parent, text, color, props)
 	return api
 end
 
--- a round icon button for the side menu: image (or emoji) plus a caption under it
 function K.iconButton(parent, image, emoji, caption, color)
 	local holder = new("Frame", { BackgroundTransparency = 1, Size = UDim2.fromOffset(74, 86) }, parent)
 	local face = new("ImageButton", { Name = "Face", Size = UDim2.fromOffset(68, 68), Position = UDim2.fromOffset(3, 0), BackgroundColor3 = color, AutoButtonColor = false, Image = "" }, holder)
@@ -3015,7 +2886,6 @@ function K.iconButton(parent, image, emoji, caption, color)
 	return holder, face, badge
 end
 
--- a pill for a currency: icon text + animated value
 function K.pill(parent, emoji, color, props)
 	local f = new("Frame", { Size = UDim2.fromOffset(170, 44), BackgroundColor3 = Color3.new(1, 1, 1) }, parent)
 	for k, v in pairs(props or {}) do f[k] = v end
@@ -3042,9 +2912,7 @@ end
 
 return K
 ]]></ProtectedString></Properties></Item>
-<Item class="ModuleScript" referent="RBX00000015"><Properties><string name="Name">UI</string><ProtectedString name="Source"><![CDATA[-- +1 Wings: the whole interface. HUD, side menu, every panel, popups, race HUD, loading and menu screens.
--- The UI never decides anything: buttons send actions to the server and redraw from the state it sends back.
-local Players = game:GetService("Players")
+<Item class="ModuleScript" referent="RBX00000015"><Properties><string name="Name">UI</string><ProtectedString name="Source"><![CDATA[local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local Workspace = game:GetService("Workspace")
@@ -3084,11 +2952,9 @@ function UI.new(ctx)
 	return self
 end
 
--- HUD ------------------------------------------------------------------------------------------------------
 function UI:buildHud()
 	local hud = new("Frame", { Name = "Hud", BackgroundTransparency = 1, Size = UDim2.fromScale(1, 1), Visible = false }, self.gui)
 	self.hud = hud
-	-- Wing Power, top centre
 	local card = new("Frame", { AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 6), Size = UDim2.fromOffset(330, 78), BackgroundColor3 = WHITE }, hud)
 	K.corner(card, 24)
 	K.stroke(card, P.Navy, 3.5)
@@ -3099,7 +2965,6 @@ function UI:buildHud()
 	K.text(card, { Text = "WING POWER", Font = K.font, TextColor3 = P.Muted, TextXAlignment = Enum.TextXAlignment.Left, Size = UDim2.new(1, -92, 0, 20), Position = UDim2.fromOffset(82, 50) })
 	self.powerCard = card
 	self.powerScale = new("UIScale", {}, card)
-	-- chips under it: multiplier, pad, boost
 	local chips = new("Frame", { AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 90), Size = UDim2.fromOffset(420, 30), BackgroundTransparency = 1 }, hud)
 	new("UIListLayout", { FillDirection = Enum.FillDirection.Horizontal, HorizontalAlignment = Enum.HorizontalAlignment.Center, Padding = UDim.new(0, 8) }, chips)
 	local function chip(color)
@@ -3113,7 +2978,6 @@ function UI:buildHud()
 	self.multChip, self.multText = chip(P.SkyDeep)
 	self.padChip, self.padText = chip(P.Mint)
 	self.boostChip, self.boostText = chip(P.Magenta)
-	-- player card, top left
 	local pc = new("Frame", { AnchorPoint = Vector2.new(0, 1), Position = UDim2.new(0, 12, 1, -12), Size = UDim2.fromOffset(280, 92), BackgroundColor3 = P.Navy, BackgroundTransparency = 0.15 }, hud)
 	K.corner(pc, 18)
 	K.stroke(pc, WHITE, 2)
@@ -3126,15 +2990,12 @@ function UI:buildHud()
 	self.nameText = K.text(pc, { Text = Players.LocalPlayer.DisplayName, Font = K.font, TextColor3 = WHITE, TextXAlignment = Enum.TextXAlignment.Left, Size = UDim2.new(1, -96, 0, 24), Position = UDim2.fromOffset(86, 8) })
 	self.wingText = K.text(pc, { Text = "", Font = K.body, TextXAlignment = Enum.TextXAlignment.Left, Size = UDim2.new(1, -96, 0, 18), Position = UDim2.fromOffset(86, 36) })
 	self.infoText = K.text(pc, { Text = "", Font = K.body, TextColor3 = Color3.fromHex("BFD4F2"), TextXAlignment = Enum.TextXAlignment.Left, Size = UDim2.new(1, -96, 0, 16), Position = UDim2.fromOffset(86, 60) })
-	-- currencies, top right
 	local cur = new("Frame", { AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -14, 0, 8), Size = UDim2.fromOffset(190, 160), BackgroundTransparency = 1 }, hud)
 	new("UIListLayout", { Padding = UDim.new(0, 10), HorizontalAlignment = Enum.HorizontalAlignment.Right }, cur)
 	local _, coins = K.pill(cur, "$", P.Gold)
 	local _, gems = K.pill(cur, "◆", P.Magenta)
 	local _, reb = K.pill(cur, "★", Color3.fromHex("A855F7"))
 	self.coinText, self.gemText, self.rebirthText = coins, gems, reb
-	-- side menu, left
-	-- left edge, below the Roblox chat window (which sits top-left and would take the clicks)
 	local menu = new("Frame", { AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(0, 12, 0.5, 70), Size = UDim2.fromOffset(240, 372), BackgroundTransparency = 1 }, hud)
 	new("UIGridLayout", { CellSize = UDim2.fromOffset(74, 86), CellPadding = UDim2.fromOffset(8, 6), SortOrder = Enum.SortOrder.LayoutOrder }, menu)
 	self.badges = {}
@@ -3154,18 +3015,15 @@ function UI:buildHud()
 			self:toggle(it[1])
 		end)
 	end
-	-- train and fly, bottom centre
 	local bottom = new("Frame", { AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -18), Size = UDim2.fromOffset(460, 96), BackgroundTransparency = 1 }, hud)
 	self.trainBtn = K.button(bottom, "+1  TRAIN", P.SkyDeep, { Size = UDim2.fromOffset(230, 84), Position = UDim2.fromOffset(0, 0) })
 	self.trainBtn.onClick(function() self.ctx.train() end)
 	self.flyBtn = K.button(bottom, "FLY  (F)", P.Magenta, { Size = UDim2.fromOffset(200, 84), Position = UDim2.fromOffset(248, 0) })
 	self.flyBtn.onClick(function() self.ctx.toggleFly() end)
-	-- up/down while flying on touch screens
 	local updown = new("Frame", { AnchorPoint = Vector2.new(1, 1), Position = UDim2.new(1, -20, 1, -130), Size = UDim2.fromOffset(84, 180), BackgroundTransparency = 1, Visible = false }, hud)
 	self.upBtn = K.button(updown, "▲", P.Sky, { Size = UDim2.fromOffset(80, 80) })
 	self.downBtn = K.button(updown, "▼", P.Sky, { Size = UDim2.fromOffset(80, 80), Position = UDim2.fromOffset(0, 94) })
 	self.upDown = updown
-	-- quest tracker, right
 	local qt = new("Frame", { AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -14, 0, 190), Size = UDim2.fromOffset(250, 76), BackgroundColor3 = P.Navy, BackgroundTransparency = 0.15 }, hud)
 	K.corner(qt, 16)
 	K.stroke(qt, WHITE, 2)
@@ -3174,11 +3032,9 @@ function UI:buildHud()
 	local _, qfill = K.bar(qt, { Position = UDim2.fromOffset(0, 30) })
 	self.questFill = qfill
 	self.questTracker = qt
-	-- toasts, right side under the tracker
 	local toasts = new("Frame", { AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -14, 0, 280), Size = UDim2.fromOffset(300, 300), BackgroundTransparency = 1 }, hud)
 	new("UIListLayout", { Padding = UDim.new(0, 8), HorizontalAlignment = Enum.HorizontalAlignment.Right, SortOrder = Enum.SortOrder.LayoutOrder }, toasts)
 	self.toasts = toasts
-	-- tutorial hint, above the train button
 	local tip = new("Frame", { AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -124), Size = UDim2.fromOffset(460, 54), BackgroundColor3 = P.Gold, Visible = false }, hud)
 	K.corner(tip, 18)
 	K.stroke(tip, P.Navy, 3)
@@ -3187,10 +3043,7 @@ function UI:buildHud()
 	self.tipScale = new("UIScale", {}, tip)
 end
 
--- panels ------------------------------------------------------------------------------------------------------
 function UI:panel(key, title, color)
-	-- the backdrop is a sibling of the box, never a parent of its buttons: a hidden button with buttons nested
-	-- inside it keeps Roblox's "pressed" state and swallows the next click anywhere on screen
 	local dim = new("Frame", { Name = key, Active = true, BackgroundColor3 = P.Ink, BackgroundTransparency = 0.45, Size = UDim2.fromScale(1, 1), Visible = false, ZIndex = 5 }, self.gui)
 	local backdrop = new("TextButton", { Name = "Backdrop", Text = "", AutoButtonColor = false, BackgroundTransparency = 1, Size = UDim2.fromScale(1, 1), ZIndex = 5 }, dim)
 	local box = new("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.52), Size = UDim2.fromOffset(760, 520), BackgroundColor3 = P.Panel, ZIndex = 6 }, dim)
@@ -3207,7 +3060,6 @@ function UI:panel(key, title, color)
 	close.onClick(function() self:close() end)
 	local body = new("Frame", { Name = "Body", Position = UDim2.fromOffset(18, 78), Size = UDim2.new(1, -36, 1, -94), BackgroundTransparency = 1, ZIndex = 5 }, box)
 	local scale = new("UIScale", {}, box)
-	-- clicking the dark backdrop (outside the box) closes the panel
 	K.press(backdrop, function()
 		if self.open == key then self:close() end
 	end)
@@ -3249,7 +3101,6 @@ local function zt(parent, props)
 	return t
 end
 
--- a ViewportFrame showing a model, optionally spinning
 local spinners = {}
 local function viewport(parent, model, dist, spin, props)
 	local vf = new("ViewportFrame", { BackgroundTransparency = 1, Size = UDim2.fromScale(1, 1), ZIndex = 6, Ambient = Color3.fromHex("C8D8F0"), LightColor = WHITE, LightDirection = Vector3.new(-1, -1, -1) }, parent)
@@ -3309,7 +3160,6 @@ function UI:close()
 	spinners = {}
 end
 
--- what each panel depends on: it is only redrawn when this changes (not on every +1)
 local function sig(key, S)
 	local parts = {}
 	local function add(v) parts[#parts + 1] = tostring(v) end
@@ -3352,7 +3202,6 @@ function UI:refreshPanel(force)
 	self.lastSig, self.lastSigPanel = s, self.open
 	local fn = self["draw_" .. self.open]
 	local body = self.panels[self.open].body
-	-- keep the scroll position across redraws
 	local scrollY = {}
 	for _, d in ipairs(body:GetDescendants()) do
 		if d:IsA("ScrollingFrame") then table.insert(scrollY, d.CanvasPosition) end
@@ -3369,7 +3218,6 @@ function UI:refreshPanel(force)
 	end
 end
 
--- wings ----------------------------------------------------------------------------------------------------
 function UI:draw_wings(body, S)
 	local list = scroller(body, { Size = UDim2.new(0.62, 0, 1, 0) }, UDim2.fromOffset(136, 150))
 	local detail = new("Frame", { Position = UDim2.fromScale(0.64, 0), Size = UDim2.new(0.36, 0, 1, 0), BackgroundColor3 = WHITE, ZIndex = 5 }, body)
@@ -3424,7 +3272,6 @@ function UI:draw_wings(body, S)
 	end
 end
 
--- pets -------------------------------------------------------------------------------------------------------
 function UI:draw_pets(body, S)
 	local top = new("Frame", { Size = UDim2.new(1, 0, 0, 52), BackgroundTransparency = 1, ZIndex = 5 }, body)
 	zt(top, { Text = string.format("Equipped %d/%d   ·   Inventory %d/%d", #S.equippedPets, S.slots, #S.pets, Config.PetInventoryMax), Font = K.font, TextXAlignment = Enum.TextXAlignment.Left, Size = UDim2.new(0.6, 0, 0, 30), Position = UDim2.fromOffset(0, 10) })
@@ -3499,7 +3346,6 @@ function UI:draw_egg(body, S, eggId)
 	b3.onClick(function() self.ctx.send("Hatch", egg.id, 3) self:close() end)
 end
 
--- shop --------------------------------------------------------------------------------------------------------
 function UI:draw_shop(body, S)
 	local list = scroller(body, nil, UDim2.fromOffset(226, 150))
 	local function item(order, title, desc, price, color, owned, fn, disabled)
@@ -3528,7 +3374,6 @@ function UI:draw_shop(body, S)
 	end
 end
 
--- upgrades ----------------------------------------------------------------------------------------------------
 function UI:draw_upgrades(body, S)
 	local list = scroller(body)
 	for i, u in ipairs(Config.Upgrades) do
@@ -3548,7 +3393,6 @@ function UI:draw_upgrades(body, S)
 	end
 end
 
--- rebirth -----------------------------------------------------------------------------------------------------
 function UI:draw_rebirth(body, S)
 	local cost = S.rebirthCost
 	local ready = S.wp >= cost
@@ -3577,7 +3421,6 @@ function UI:draw_rebirth(body, S)
 	end)
 end
 
--- worlds ------------------------------------------------------------------------------------------------------
 function UI:draw_worlds(body, S)
 	local list = scroller(body, nil, UDim2.fromOffset(226, 150))
 	for i, w in ipairs(Config.Worlds) do
@@ -3603,7 +3446,6 @@ function UI:draw_worlds(body, S)
 	end
 end
 
--- quests, daily, leaderboards, settings --------------------------------------------------------------------------
 function UI:draw_quests(body, S)
 	local list = scroller(body)
 	for i, q in ipairs(S.quests) do
@@ -3697,7 +3539,6 @@ function UI:draw_settings(body, S)
 	end
 end
 
--- a yes/no dialog
 function UI:confirm(title, text, yes)
 	local dim = new("Frame", { Active = true, BackgroundColor3 = P.Ink, BackgroundTransparency = 0.35, Size = UDim2.fromScale(1, 1), ZIndex = 20 }, self.gui)
 	local box = new("Frame", { Active = true, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(440, 230), BackgroundColor3 = P.Panel, ZIndex = 20 }, dim)
@@ -3721,11 +3562,9 @@ function UI:confirm(title, text, yes)
 	n.onClick(done)
 end
 
--- overlays: toasts, floating +1, unlocks, hatching, rewards, race ------------------------------------------------
 function UI:buildOverlays()
 	self.fx = new("Frame", { BackgroundTransparency = 1, Size = UDim2.fromScale(1, 1), ZIndex = 30 }, self.gui)
 	self.flash = new("Frame", { BackgroundColor3 = WHITE, BackgroundTransparency = 1, Size = UDim2.fromScale(1, 1), ZIndex = 40 }, self.gui)
-	-- race HUD
 	local race = new("Frame", { AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 140), Size = UDim2.fromOffset(420, 70), BackgroundColor3 = P.Navy, BackgroundTransparency = 0.1, Visible = false }, self.gui)
 	K.corner(race, 18)
 	K.stroke(race, P.Gold, 3)
@@ -3733,7 +3572,6 @@ function UI:buildOverlays()
 	self.raceSub = K.text(race, { Font = K.body, TextColor3 = Color3.fromHex("BFD4F2"), Size = UDim2.new(1, -20, 0, 20), Position = UDim2.fromOffset(10, 42) })
 	self.race = race
 	self.big = K.text(self.gui, { Font = K.font, TextColor3 = P.Gold, TextStrokeTransparency = 0, TextStrokeColor3 = P.Navy, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.42), Size = UDim2.fromOffset(500, 160), Visible = false, ZIndex = 35 })
-	-- loading and menu
 	local load = new("Frame", { BackgroundColor3 = P.Sky, Position = UDim2.fromOffset(0, -160), Size = UDim2.new(1, 0, 1, 160), ZIndex = 50 }, self.gui)
 	K.gradient(load, Color3.fromHex("8FD3FF"), P.SkyDeep, 90)
 	local logo = K.text(load, { Text = "+1 WINGS", Font = K.font, TextColor3 = WHITE, TextStrokeTransparency = 0, TextStrokeColor3 = P.Navy, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.38), Size = UDim2.fromOffset(640, 150), ZIndex = 51 })
@@ -3772,13 +3610,11 @@ function UI:toast(text, color)
 		K.tween(s, 0.2, { Scale = 0 })
 		task.delay(0.21, function() t:Destroy() end)
 	end)
-	-- keep at most five
 	local kids = {}
 	for _, c in ipairs(self.toasts:GetChildren()) do if c:IsA("Frame") then table.insert(kids, c) end end
 	if #kids > 5 then kids[1]:Destroy() end
 end
 
--- "+12" floating up from the Wing Power counter; pooled so taps don't create endless labels
 function UI:floatGain(amount, tap)
 	self.pool = self.pool or {}
 	local lbl
@@ -3803,7 +3639,6 @@ function UI:floatGain(amount, tap)
 	K.tween(self.powerScale, 0.2, { Scale = 1 })
 end
 
--- big centred banner: wing unlocks, rebirths, world unlocks
 function UI:banner(title, sub, color, model, dist)
 	local dim = new("Frame", { BackgroundColor3 = P.Ink, BackgroundTransparency = 0.3, Size = UDim2.fromScale(1, 1), ZIndex = 32 }, self.gui)
 	local rays = new("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.45), Size = UDim2.fromOffset(520, 520), BackgroundColor3 = color, BackgroundTransparency = 0.7, ZIndex = 32 }, dim)
@@ -3835,7 +3670,6 @@ function UI:banner(title, sub, color, model, dist)
 	end)
 end
 
--- egg hatching: the egg wobbles, cracks with a flash, then the pets pop out one by one
 function UI:hatch(eggId, pets, onReveal)
 	local egg = Util.EggById[eggId]
 	local dim = new("Frame", { BackgroundColor3 = P.Ink, BackgroundTransparency = 0.25, Size = UDim2.fromScale(1, 1), ZIndex = 32 }, self.gui)
@@ -3919,7 +3753,6 @@ function UI:raceEnd(m)
 	self:banner(m.place == 1 and "VICTORY!" or ("Place " .. m.place), string.format("%.2f s%s   ·   $ %s  ◆ %d", m.time, m.newBest and "  NEW BEST" or "", Util.short(m.coins), m.gems), m.place == 1 and P.Gold or P.Sky)
 end
 
--- per-frame: counters roll toward their values, viewports spin, chips update -------------------------------------
 function UI:animate(dt)
 	local S = self.ctx.state()
 	for _, s in ipairs(spinners) do
@@ -3938,7 +3771,6 @@ function UI:animate(dt)
 	self.rebirthText.Text = tostring(S.rebirths)
 end
 
--- redraw everything that depends on the state
 function UI:render(S)
 	local wing = Util.WingById[S.equippedWing]
 	self.wingText.Text = wing.name
@@ -3959,7 +3791,6 @@ function UI:render(S)
 		self.questTitle.Text = q.text
 		self.questFill.Size = UDim2.fromScale(math.clamp(q.progress / q.target, 0, 1), 1)
 	end
-	-- red dots on menu buttons that have something to do
 	local claimable = false
 	for _, qq in ipairs(S.quests) do if qq.progress >= qq.target then claimable = true end end
 	self.badges.quests.Visible = claimable
@@ -3989,10 +3820,7 @@ end
 
 return UI
 ]]></ProtectedString></Properties></Item>
-<Item class="ModuleScript" referent="RBX00000016"><Properties><string name="Name">Visuals</string><ProtectedString name="Source"><![CDATA[-- +1 Wings: everything you see and hear that isn't the UI. Wing flapping for every player, the flying pose,
--- pets that follow their owners, spinning feathers, world lighting and music, sounds and particle bursts.
--- All of it runs locally on each client, so none of it costs the server or the network anything.
-local Players = game:GetService("Players")
+<Item class="ModuleScript" referent="RBX00000016"><Properties><string name="Name">Visuals</string><ProtectedString name="Source"><![CDATA[local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local Lighting = game:GetService("Lighting")
@@ -4011,7 +3839,6 @@ local SoundIds = require(W.SoundIds)
 local V = { settings = { music = true, sfx = true, lowFx = false }, trainPulse = 0 }
 local local_ = Players.LocalPlayer
 
--- sounds --------------------------------------------------------------------------------------------------
 local sounds = {}
 local soundFolder = Instance.new("Folder")
 soundFolder.Name = "WingsSounds"
@@ -4031,7 +3858,6 @@ function V.play(name, pitch)
 	local s = sounds[name]
 	if not s or not V.settings.sfx then return end
 	if name == "power_gain" or name == "coin" or name == "feather" then
-		-- quick repeating sounds: play a short-lived copy so they can overlap
 		local c = s:Clone()
 		c.PlaybackSpeed = pitch or 1
 		c.Parent = soundFolder
@@ -4064,7 +3890,6 @@ function V.applySettings(s)
 	if sounds.wind_loop and not s.sfx then sounds.wind_loop:Stop() end
 end
 
--- world lighting ----------------------------------------------------------------------------------------------
 local atmosphere = Lighting:FindFirstChildOfClass("Atmosphere") or Instance.new("Atmosphere")
 atmosphere.Parent = Lighting
 local bloom = Lighting:FindFirstChildOfClass("BloomEffect") or Instance.new("BloomEffect")
@@ -4088,7 +3913,6 @@ function V.world(id)
 	V.currentWorld = id
 end
 
--- particle bursts ------------------------------------------------------------------------------------------------
 local fxFolder = Instance.new("Folder")
 fxFolder.Name = "WingsFx"
 fxFolder.Parent = Workspace
@@ -4137,7 +3961,6 @@ function V.unlockFx(wing)
 	if not r then return end
 	local c = Color3.fromHex(wing.colors[3])
 	burst(r.Position, c, 60, 30, 1)
-	-- a column of light that rises and fades
 	local col = Instance.new("Part")
 	col.Anchored = true
 	col.CanCollide = false
@@ -4167,7 +3990,6 @@ end
 
 function V.celebrate() V.celebrateUntil = os.clock() + 1.6 end
 
--- the next ring in a race: a spinning gold diamond and a beam from you to it
 function V.ringMarker()
 	local m = Instance.new("Part")
 	m.Name = "NextRing"
@@ -4214,7 +4036,6 @@ function V.ringMarker()
 	}
 end
 
--- feathers: spin the nearby ones, hide the ones you've collected until they respawn ------------------------------
 local hidden = {}
 function V.featherCollected(id, respawn)
 	hidden[id] = os.clock() + respawn
@@ -4240,8 +4061,7 @@ function V.indexMap()
 	end
 end
 
--- pets -------------------------------------------------------------------------------------------------------------
-local petModels = {} -- player -> { json, models = { model } }
+local petModels = {}
 local function refreshPets(player)
 	local json = player:GetAttribute("Pets") or "[]"
 	local entry = petModels[player]
@@ -4265,11 +4085,9 @@ Players.PlayerRemoving:Connect(function(p)
 	petModels[p] = nil
 end)
 
--- the per-frame animation --------------------------------------------------------------------------------------------
-local wingState = {} -- model -> { phase }
+local wingState = {}
 local rainbowT = 0
 local POSE = {
-	-- arms swept back, legs trailing: the flying pose (R15 joint names)
 	RightShoulder = CFrame.Angles(0.4, 0, 0.5), LeftShoulder = CFrame.Angles(0.4, 0, -0.5),
 	RightHip = CFrame.Angles(-0.35, 0, 0.08), LeftHip = CFrame.Angles(-0.35, 0, -0.08),
 	Waist = CFrame.Angles(-0.15, 0, 0),
@@ -4299,7 +4117,7 @@ local function animateCharacter(player, dt, t)
 			rate = 1.4 + math.min(speed / 16, 2)
 			amp = 0.08 + math.min(speed / 200, 0.12)
 			spread = -0.15
-			fold = 0.55 -- folded back along the body when walking
+			fold = 0.55
 		end
 		if isLocal and V.trainPulse > 0 then
 			amp = amp + 0.6 * V.trainPulse
@@ -4319,7 +4137,6 @@ local function animateCharacter(player, dt, t)
 			end
 		end
 	end
-	-- the flying pose, and arms-up when you get new wings
 	if flying then
 		for _, m in ipairs(char:GetDescendants()) do
 			if m:IsA("Motor6D") and POSE[m.Name] then m.Transform = POSE[m.Name] * CFrame.Angles(math.sin(t * 2) * 0.05, 0, 0) end
@@ -4333,7 +4150,6 @@ local function animateCharacter(player, dt, t)
 			end
 		end
 	end
-	-- pets: an arc behind the owner, bobbing, turning to face where the owner goes
 	refreshPets(player)
 	local entry = petModels[player]
 	if entry then
@@ -4358,7 +4174,6 @@ function V.start()
 		rainbowT = rainbowT + dt
 		V.trainPulse = math.max(0, V.trainPulse - dt * 3)
 		for _, p in ipairs(Players:GetPlayers()) do animateCharacter(p, dt, t) end
-		-- feathers near the camera spin and bob; collected ones come back after respawning
 		local cam = Workspace.CurrentCamera
 		local camPos = cam and cam.CFrame.Position or Vector3.zero
 		for _, f in ipairs(feathers) do
@@ -4371,7 +4186,6 @@ function V.start()
 				f.part.CFrame = CFrame.new(f.base.Position + Vector3.new(0, math.sin(t * 2 + f.id) * 0.6, 0)) * CFrame.Angles(0, t * 1.8 + f.id, 0.4)
 			end
 		end
-		-- camera shake for big moments
 		if V.shake and V.shake > 0 and cam then
 			V.shake = math.max(0, V.shake - dt * 2)
 			cam.CFrame = cam.CFrame * CFrame.Angles((math.random() - 0.5) * 0.01 * V.shake, (math.random() - 0.5) * 0.01 * V.shake, 0)

@@ -1,4 +1,3 @@
--- +1 Wings UI kit: rounded, outlined, gradient "simulator" widgets with hover/press motion.
 local TweenService = game:GetService("TweenService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Config = require(ReplicatedStorage:WaitForChild("Wings").Config)
@@ -7,7 +6,7 @@ local P = Config.Palette
 local K = {}
 K.font = Enum.Font.FredokaOne
 K.body = Enum.Font.GothamBold
-K.onClick = nil -- set by the client to play the click sound
+K.onClick = nil
 
 function K.new(className, props, parent)
 	local o = Instance.new(className)
@@ -35,10 +34,6 @@ function K.text(parent, props)
 	return t
 end
 
--- a chunky button: coloured gradient face, navy outline, darker "base" under it for depth
--- Fires fn when a button is clicked (mouse, touch or gamepad). It acts on release, once the press is over, so a
--- button that hides itself or its panel never leaves Roblox holding a "pressed" button that eats the next click.
--- (Panels are also built so no button is ever nested inside another button: see UI:panel.)
 function K.press(btn, fn)
 	btn.Activated:Connect(fn)
 end
@@ -78,7 +73,6 @@ function K.button(parent, text, color, props)
 	return api
 end
 
--- a round icon button for the side menu: image (or emoji) plus a caption under it
 function K.iconButton(parent, image, emoji, caption, color)
 	local holder = new("Frame", { BackgroundTransparency = 1, Size = UDim2.fromOffset(74, 86) }, parent)
 	local face = new("ImageButton", { Name = "Face", Size = UDim2.fromOffset(68, 68), Position = UDim2.fromOffset(3, 0), BackgroundColor3 = color, AutoButtonColor = false, Image = "" }, holder)
@@ -101,7 +95,6 @@ function K.iconButton(parent, image, emoji, caption, color)
 	return holder, face, badge
 end
 
--- a pill for a currency: icon text + animated value
 function K.pill(parent, emoji, color, props)
 	local f = new("Frame", { Size = UDim2.fromOffset(170, 44), BackgroundColor3 = Color3.new(1, 1, 1) }, parent)
 	for k, v in pairs(props or {}) do f[k] = v end
